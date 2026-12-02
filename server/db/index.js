@@ -20,10 +20,18 @@ if (!fs.existsSync(DATA_DIR)) {
 
 // Initialize Supabase client if environment variables are provided
 let supabase = null;
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+let supabaseInitError = null;
+const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+const supabaseKey = (
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SERVICE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  ''
+).trim();
 
-const isTestMode = Boolean(process.argv[1]?.includes('test') || process.env.IS_TEST);
+const isTestMode = Boolean(process.env.NODE_ENV === 'test' || process.argv[1]?.includes('run-tests') || process.env.IS_TEST);
 
 if (supabaseUrl && supabaseKey && !isTestMode) {
   try {
@@ -32,12 +40,16 @@ if (supabaseUrl && supabaseKey && !isTestMode) {
     });
     console.log('[DB] Connected to Supabase at:', supabaseUrl);
   } catch (err) {
+    supabaseInitError = err.message;
     console.error('[DB] Failed to initialize Supabase client:', err.message);
   }
 } else if (isTestMode) {
   console.log('[DB] Operating in isolated test store mode.');
 } else {
-  console.log('[DB] No Supabase credentials configured. Operating in high-fidelity local persistent store mode.');
+  console.log('[DB] No Supabase credentials configured. Operating in high-fidelity local persistent store mode.', {
+    hasUrl: Boolean(supabaseUrl),
+    hasKey: Boolean(supabaseKey)
+  });
 }
 
 /**
@@ -108,6 +120,10 @@ function saveLocalStore(store) {
 export const db = {
   isSupabaseConfigured() {
     return Boolean(supabase);
+  },
+
+  getInitError() {
+    return supabaseInitError;
   },
 
   getSupabaseClient() {

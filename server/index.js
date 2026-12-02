@@ -71,9 +71,8 @@ app.use((err, req, res, next) => {
 // Start server unless running in test mode
 let serverInstance = null;
 const isTestMode = process.env.NODE_ENV === 'test' || 
-                   process.env.IS_TEST || 
-                   process.argv[1]?.includes('test') ||
-                   process.argv.some(arg => arg.includes('test'));
+                   Boolean(process.env.IS_TEST) || 
+                   process.argv[1]?.includes('run-tests');
 if (!isTestMode) {
   serverInstance = app.listen(PORT, () => {
     console.log(`

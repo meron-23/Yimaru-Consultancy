@@ -46,11 +46,18 @@ const upload = multer({
  * Public configuration endpoint (safe client credentials only)
  */
 router.get('/config', (req, res) => {
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+  const supabaseAnonKey = (process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const hasServiceKey = Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || '').trim());
   res.json({
-    supabaseUrl: process.env.SUPABASE_URL || '',
-    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
+    supabaseUrl,
+    supabaseAnonKey,
     isSupabaseConfigured: db.isSupabaseConfigured(),
-    hasAiConfigured: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY)
+    hasSupabaseUrl: Boolean(supabaseUrl),
+    hasSupabaseAnonKey: Boolean(supabaseAnonKey),
+    hasSupabaseServiceKey: hasServiceKey,
+    hasAiConfigured: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY),
+    supabaseError: db.getInitError ? db.getInitError() : null
   });
 });
 
