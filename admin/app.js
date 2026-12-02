@@ -1432,7 +1432,7 @@ window.viewLeadDetails = function(leadId) {
             <h4 style="margin:0 0 4px 0;font-size:17px;">${esc(lead.name || 'Anonymous Student')}</h4>
             <div style="display:flex;align-items:center;gap:6px;">
               ${lead.crm_case_id 
-                ? `<span class="badge badge-success" style="font-family:monospace;font-size:11px;">CRM Case: ${esc(lead.crm_case_id)}</span>`
+                ? `<span class="badge badge-success" style="font-family:monospace;font-size:11px;">CRM Lead: ${esc(lead.crm_case_id)}</span>`
                 : `<span class="badge badge-subtle" style="font-size:11px;">Not in CRM</span>`}
               <button class="btn btn-sm btn-outline" style="font-size:11px;padding:2px 8px;" onclick="syncLeadToCrm('${esc(lead.id)}')">
                 ${lead.crm_case_id ? 'Re-sync to CRM' : 'Sync to Yimaru CRM'}
@@ -1531,7 +1531,7 @@ window.syncLeadToCrm = async function(leadId) {
     const res = await api(`/api/leads/${encodeURIComponent(leadId)}/sync-crm`, {
       method: 'POST'
     });
-    showToast(`✓ Case created in Yimaru CRM: ${res.caseId}`, 'success');
+    showToast(`✓ Added to Yimaru CRM Leads: ${res.caseId}`, 'success');
 
     // Update in-memory state
     const lead = state.leads.find(l => l.id === leadId);

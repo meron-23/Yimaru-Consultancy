@@ -182,38 +182,101 @@ async function getAuthToken() {
 }
 
 /**
- * Compute the next Case ID according to Yimaru CRM specification:
- * Format: YIM-<year>-<0001>
+ * Compute the next Lead Code according to Yimaru CRM specification:
+ * Format: L-<001>
  */
-async function getNextCaseId(token) {
-  const year = new Date().getFullYear();
-  const prefix = `YIM-${year}-`;
+async function getNextLeadCode(token) {
+  const prefix = 'L-';
   let maxNum = 0;
 
   try {
     const res = await httpsRequest({
       hostname: 'firestore.googleapis.com',
-      path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/students`,
+      path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/leads?pageSize=1000`,
       method: 'GET',
       headers: { 'Authorization': `Bearer ${token}` }
     });
 
     if (res.status === 200 && Array.isArray(res.data.documents)) {
       res.data.documents.forEach((doc) => {
-        const docName = doc.name || '';
-        const id = docName.split('/').pop() || '';
-        if (id.startsWith(prefix)) {
-          const numStr = id.slice(prefix.length).replace(/[^0-9]/g, '');
+        const code = doc.fields?.code?.stringValue || '';
+        if (code.startsWith(prefix)) {
+          const numStr = code.slice(prefix.length).replace(/[^0-9]/g, '');
           const n = parseInt(numStr, 10);
           if (!isNaN(n) && n > maxNum) maxNum = n;
         }
       });
     }
   } catch (err) {
-    console.warn('[CRM-SYNC] Could not fetch existing student IDs, defaulting:', err.message);
+    console.warn('[CRM-SYNC] Could not fetch existing lead codes, defaulting:', err.message);
   }
 
-  return `${prefix}${String(maxNum + 1).padStart(4, '0')}`;
+  return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+}
+
+/**
+ * Transform a lead from Yimaru Consulting Website into a Yimaru CRM Lead record
+ */
+export function mapLeadToCrmLead(lead, leadCode, docId) {
+  const now = new Date().toISOString();
+  const answers = lead.answers || {};
+
+  // Normalize target countries
+  const rawCountries = Array.isArray(lead.countries) ? lead.countries : (lead.countries ? [lead.countries] : []);
+  const targetCountries = rawCountries.map(normalizeCountry).filter(Boolean);
+  const primaryCountry = targetCountries[0] || (lead.result && lead.result[0] ? normalizeCountry(String(lead.result[0].country || lead.result[0]).split(' ')[0]) : '');
+
+  // Format intake
+  let intake = lead.intake || answers.intake || '';
+  if (intake.toLowerCase() === 'soon') intake = 'Within 6 months';
+
+  // Format education level
+  let education = lead.level || answers.education || '';
+  if (education === 'g12now' || education === 'g12') education = 'Highschool';
+  if (education === 'ba' || education === 'bachelor') education = "Bachelor's Degree";
+  if (education === 'ma' || education === 'masters') education = "Master's Degree";
+
+  // Format goal
+  let goal = lead.want || '';
+  if (goal === 'ba') goal = 'Bachelor';
+  else if (goal === 'ma') goal = 'Masters';
+  else if (goal === 'phd') goal = 'PhD';
+
+  const noteLines = [
+    'Lead from Yimaru Website',
+    lead.email ? `Email: ${lead.email}` : '',
+    lead.pref ? `Preferred contact: ${lead.pref}` : '',
+    lead.city ? `City: ${lead.city}` : '',
+    (lead.field || answers.field) ? `Field: ${lead.field || answers.field}` : '',
+    targetCountries.length ? `Countries: ${targetCountries.join(', ')}` : '',
+    lead.scholarship ? `Scholarship: ${lead.scholarship}` : '',
+    answers.gpa ? `GPA: ${answers.gpa}` : '',
+    (answers.english || answers.test) ? `English: ${answers.english || answers.test} ${answers.score || ''}`.trim() : '',
+    lead.summary ? `\nAssessment Summary:\n${lead.summary}` : ''
+  ].filter(Boolean).join('\n');
+
+  return {
+    id: docId,
+    code: leadCode,
+    name: (lead.name || 'Anonymous Student').trim(),
+    phone: lead.phone || '',
+    telegram: lead.pref === 'tg' ? (lead.phone || '') : '',
+    source: 'Website',
+    interestCountry: primaryCountry,
+    interestPackage: '',
+    intake: intake,
+    education: education,
+    goal: goal,
+    notes: noteLines,
+    status: 'open',
+    calls: [],
+    callAttempts: 0,
+    nextCallAt: '',
+    closeReason: '',
+    convertedCaseId: '',
+    createdAt: now,
+    updatedAt: now
+  };
 }
 
 /**
@@ -319,36 +382,39 @@ export function mapLeadToCrmStudent(lead, caseId) {
 }
 
 /**
- * Main Sync Function: Synchronizes a single website lead directly to Yimaru CRM (Firestore)
+ * Main Sync Function: Synchronizes a single website lead directly to Yimaru CRM (Firestore `leads` collection)
  */
 export async function syncLeadToYimaruCrm(lead) {
   try {
     // During automated test suite runs, simulate successful sync without creating dummy records in live CRM
     if (process.env.NODE_ENV === 'test' && !process.env.ENABLE_CRM_TEST_WRITE) {
-      const mockCaseId = `YIM-${new Date().getFullYear()}-MOCK`;
-      const studentData = mapLeadToCrmStudent(lead, mockCaseId);
-      console.log(`[CRM-SYNC] (Test Mode) Simulated sync for: ${studentData.fullName} -> ${mockCaseId}`);
+      const mockCode = 'L-MOCK';
+      const mockDocId = 'mock' + Date.now().toString(36);
+      const crmLead = mapLeadToCrmLead(lead, mockCode, mockDocId);
+      console.log(`[CRM-SYNC] (Test Mode) Simulated lead sync for: ${crmLead.name} -> ${mockCode}`);
       return {
         success: true,
-        caseId: mockCaseId,
-        student: studentData
+        caseId: mockCode,
+        leadId: mockDocId,
+        lead: crmLead
       };
     }
 
     // 1. Authenticate with Firebase
     const token = await getAuthToken();
 
-    // 2. Generate next Case ID (e.g. YIM-2026-0002)
-    const caseId = await getNextCaseId(token);
+    // 2. Generate next Lead Code (e.g. L-005) and 7-char Firestore document ID
+    const leadCode = await getNextLeadCode(token);
+    const docId = (Math.random().toString(36) + '0000000').substring(2, 9);
 
-    // 3. Map lead to CRM schema
-    const studentData = mapLeadToCrmStudent(lead, caseId);
-    const firestorePayload = toFirestoreDoc(studentData);
+    // 3. Map lead to CRM Leads schema
+    const crmLeadData = mapLeadToCrmLead(lead, leadCode, docId);
+    const firestorePayload = toFirestoreDoc(crmLeadData);
 
-    // 4. Save into Firestore `students` collection
+    // 4. Save into Firestore `leads` collection
     const writeRes = await httpsRequest({
       hostname: 'firestore.googleapis.com',
-      path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/students?documentId=${caseId}`,
+      path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/leads?documentId=${docId}`,
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -364,11 +430,12 @@ export async function syncLeadToYimaruCrm(lead) {
       };
     }
 
-    console.log(`[CRM-SYNC] Successfully populated Yimaru CRM with new case: ${caseId} (${studentData.fullName})`);
+    console.log(`[CRM-SYNC] Successfully added website lead to Yimaru CRM leads: ${leadCode} (${crmLeadData.name})`);
     return {
       success: true,
-      caseId: caseId,
-      student: studentData
+      caseId: leadCode,
+      leadId: docId,
+      lead: crmLeadData
     };
   } catch (err) {
     console.error('[CRM-SYNC] Failed to synchronize lead to Yimaru CRM:', err.message);
@@ -381,5 +448,6 @@ export async function syncLeadToYimaruCrm(lead) {
 
 export default {
   syncLeadToYimaruCrm,
+  mapLeadToCrmLead,
   mapLeadToCrmStudent
 };
