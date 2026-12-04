@@ -1308,6 +1308,13 @@ async function loadLeads() {
   try {
     const list = await api('/api/leads');
     state.leads = list;
+    if (list.some(lead => lead.scholarship) && !state.scholarships.length) {
+      try {
+        state.scholarships = await api('/api/scholarships');
+      } catch (err) {
+        console.warn('Could not load scholarship names for lead details:', err.message);
+      }
+    }
     renderLeadsTable();
   } catch (err) {
     showToast('Failed to load leads: ' + err.message, 'error');
@@ -1373,15 +1380,13 @@ function renderLeadsTable() {
         <td>${esc(contact)} <span class="badge badge-subtle">${esc(l.pref || 'phone')}</span></td>
         <td>${esc(l.level || 'Undergrad')} / ${esc(l.field || 'General')}</td>
         <td>${ctrys}</td>
-        <td>
-          <div style="display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
-            ${crmChip}
-            <button class="btn btn-sm btn-danger-subtle" data-lead-action="delete" data-lead-id="${esc(String(l.id))}">Delete</button>
-          </div>
-        </td>
+        <td>${crmChip}</td>
         <td>${esc(l.source || 'website')}</td>
         <td>
-          <button class="btn btn-sm btn-secondary" data-lead-action="view" data-lead-id="${esc(String(l.id))}">View</button>
+          <div class="lead-row-actions">
+            <button class="btn btn-sm btn-secondary" data-lead-action="view" data-lead-id="${esc(String(l.id))}">View</button>
+            <button class="btn btn-sm btn-danger-subtle" data-lead-action="delete" data-lead-id="${esc(String(l.id))}">Delete</button>
+          </div>
         </td>
       </tr>
     `;
@@ -1428,22 +1433,83 @@ function labelVal(val, map) {
   return map[k] || (String(val).charAt(0).toUpperCase() + String(val).slice(1));
 }
 
-function parseSummaryPairs(summary) {
-  if (!summary) return [];
-  const pairs = [];
-  // Match "Label: Value" patterns, label is Title Case words
-  const regex = /([A-Z][A-Za-z &\/]+?):s*(.+?)(?=s{2,}[A-Z][A-Za-z &\/]+?:|[·•]|$)/g;
-  // Also try splitting on common delimiters
-  const cleaned = summary.replace(/[·•]/g, '  ');
-  let m;
-  while ((m = regex.exec(cleaned)) !== null) {
-    const key = m[1].trim();
-    const val = m[2].trim().replace(/s*[·•]s*$/, '');
-    if (key && val && key.length < 50 && !pairs.find(p => p[0] === key)) {
-      pairs.push([key, val]);
-    }
+const LEAD_ANSWER_LABELS = {
+  fname: 'First name',
+  name: 'Full name',
+  age: 'Age',
+  level: 'Education level',
+  exam: 'Grade 12 exam',
+  gpa: 'GPA / grade',
+  field: 'Field of study',
+  want: 'Desired study level',
+  goal: 'Study goal',
+  sure: 'Study plan confidence',
+  prio: 'Priorities',
+  lang: 'Willingness to learn a new language',
+  ctry: 'Preferred countries',
+  intake: 'Intended start',
+  test: 'English test taken',
+  score: 'English test score',
+  fund: 'Funding plan',
+  budget: 'Yearly budget',
+  exp: 'Work experience',
+  ref: 'Previous visa refusal',
+  pass: 'Passport status',
+  docs: 'Available documents',
+  contact: 'Preferred contact method',
+  pref: 'Preferred contact method',
+  dial: 'Phone country code',
+  phone: 'Phone number',
+  email: 'Email',
+  city: 'City',
+  consent: 'Contact consent'
+};
+
+function formatLeadAnswer(value) {
+  if (Array.isArray(value)) return value.map(formatLeadAnswer).join(', ');
+  if (value && typeof value === 'object') {
+    return Object.entries(value)
+      .map(([key, item]) => `${key.replace(/[_-]/g, ' ')}: ${formatLeadAnswer(item)}`)
+      .join('; ');
   }
-  return pairs;
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  return String(value);
+}
+
+function formatLeadAnswerCell(key, value) {
+  if (!/document/i.test(key)) return esc(formatLeadAnswer(value));
+
+  const documents = (Array.isArray(value) ? value : String(value).split(/[,;·\n]+/))
+    .map(item => formatLeadAnswer(item).trim())
+    .filter(Boolean);
+  if (!documents.length) return '—';
+
+  return `<div style="display:flex;flex-wrap:wrap;gap:6px;">${documents.map(document =>
+    `<span class="badge badge-subtle" style="white-space:normal;overflow-wrap:anywhere;">${esc(document)}</span>`
+  ).join('')}</div>`;
+}
+
+function parseAssessmentSummary(summary) {
+  if (!summary) return [];
+
+  const labelPattern = /\b(Contact me by|Grade 12 exam|Name|Email|Phone|City|Education|Field|Wants|Start|Countries|English|Funding|Passport|Documents|Scholarship|Result|Language):\s*/gi;
+  const matches = [...summary.matchAll(labelPattern)];
+  if (!matches.length) return [['Assessment', summary.trim()]];
+
+  const rows = [];
+  const intro = summary.slice(0, matches[0].index).trim();
+  if (intro && !/^Hi\s+Yimaru Consulting\b/i.test(intro)) {
+    rows.push(['Assessment', intro]);
+  }
+
+  matches.forEach((match, index) => {
+    const valueStart = match.index + match[0].length;
+    const valueEnd = index + 1 < matches.length ? matches[index + 1].index : summary.length;
+    const value = summary.slice(valueStart, valueEnd).replace(/^\s*[·•]\s*|\s*[·•]\s*$/g, '').trim();
+    if (value) rows.push([match[1], value]);
+  });
+
+  return rows;
 }
 
 window.viewLeadDetails = function(leadId) {
@@ -1461,14 +1527,19 @@ window.viewLeadDetails = function(leadId) {
 
   const prefColor = (lead.pref === 'email') ? '#3B82F6' : '#9A288D';
 
-  const summaryPairs = parseSummaryPairs(lead.summary || '');
   const answers = lead.answers || {};
-  const answerKeys = Object.keys(answers);
+  const answerEntries = Object.entries(answers).filter(([, value]) =>
+    value !== null && value !== undefined && value !== ''
+  );
+  const summaryRows = parseAssessmentSummary(lead.summary || '');
+  const selectedScholarship = state.scholarships.find(s => s.id === lead.scholarship);
+  const scholarshipName = selectedScholarship?.data?.name || lead.scholarship;
+  const assessmentResults = Array.isArray(lead.result) ? lead.result : [];
 
   function tableRow(key, val, last) {
-    return `<div style="display:grid;grid-template-columns:150px 1fr;border-bottom:${last ? 'none' : '1px solid var(--border)'};">
-      <div style="padding:9px 14px;background:var(--bg-muted);font-size:12px;font-weight:600;color:var(--text-muted);border-right:1px solid var(--border);white-space:nowrap;">${esc(key)}</div>
-      <div style="padding:9px 14px;font-size:13px;color:var(--text-primary);">${esc(val)}</div>
+    return `<div style="display:grid;grid-template-columns:minmax(110px, 30%) minmax(0, 1fr);border-bottom:${last ? 'none' : '1px solid var(--border)'};">
+      <div style="min-width:0;padding:9px 14px;background:var(--bg-muted);font-size:12px;font-weight:600;color:var(--text-muted);border-right:1px solid var(--border);overflow-wrap:anywhere;">${esc(key)}</div>
+      <div style="min-width:0;padding:9px 14px;font-size:13px;color:var(--text-primary);overflow-wrap:anywhere;">${formatLeadAnswerCell(key, val)}</div>
     </div>`;
   }
 
@@ -1538,32 +1609,40 @@ window.viewLeadDetails = function(leadId) {
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Target Countries</div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">${countryTags}</div>
         </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div style="background:var(--bg-muted);padding:11px 14px;border-radius:var(--radius-md);">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">Selected school / scholarship</div>
+            <div style="font-weight:600;font-size:13px;">${esc(scholarshipName || 'Not specified')}</div>
+          </div>
+          <div style="background:var(--bg-muted);padding:11px 14px;border-radius:var(--radius-md);">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">Assessment results</div>
+            <div style="font-weight:600;font-size:13px;">${assessmentResults.length
+              ? esc(assessmentResults.map(result => {
+                const country = COUNTRY_DISPLAY[String(result.country || '').toLowerCase()] || result.country || '';
+                return [country, result.level, result.score !== undefined ? `score ${result.score}` : ''].filter(Boolean).join(' · ');
+              }).join('; '))
+              : 'Not available'}</div>
+          </div>
+        </div>
       </div>
 
-      <!-- Full Assessment Details as structured table -->
-      ${summaryPairs.length > 0 ? `
+      ${summaryRows.length > 0 ? `
         <div>
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:10px;">Full Assessment Details</div>
           <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
-            ${summaryPairs.map(([k, v], i) => tableRow(k, v, i === summaryPairs.length - 1)).join('')}
+            ${summaryRows.map(([key, value], i) => tableRow(key, value, i === summaryRows.length - 1)).join('')}
           </div>
-        </div>
-      ` : lead.summary ? `
-        <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:10px;">Assessment Summary</div>
-          <div style="background:var(--bg-muted);padding:14px;border-radius:var(--radius-md);font-size:13px;line-height:1.65;color:var(--text-primary);">${esc(lead.summary)}</div>
         </div>
       ` : ''}
 
-      <!-- Raw answers only if no summary available -->
-      ${!lead.summary && answerKeys.length > 0 ? `
+      ${answerEntries.length > 0 ? `
         <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:10px;">Questionnaire Answers</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:10px;">All Submitted Answers</div>
           <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
-            ${answerKeys.map((k, i) => tableRow(
-              k.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase()),
-              Array.isArray(answers[k]) ? answers[k].join(', ') : String(answers[k]),
-              i === answerKeys.length - 1
+            ${answerEntries.map(([key, value], i) => tableRow(
+              LEAD_ANSWER_LABELS[key] || key.replace(/[_-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+              value,
+              i === answerEntries.length - 1
             )).join('')}
           </div>
         </div>
