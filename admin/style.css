@@ -1123,6 +1123,30 @@ input:focus, select:focus, textarea:focus {
   text-align: left;
 }
 
+#leads-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+#leads-table tr > :nth-child(1) { width: 10%; }
+#leads-table tr > :nth-child(2) { width: 14%; }
+#leads-table tr > :nth-child(3) { width: 15%; }
+#leads-table tr > :nth-child(4) { width: 12%; }
+#leads-table tr > :nth-child(5) { width: 13%; }
+#leads-table tr > :nth-child(6) { width: 14%; }
+#leads-table tr > :nth-child(7) { width: 13%; }
+#leads-table tr > :nth-child(8) { width: 9%; }
+
+#leads-table th,
+#leads-table td {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+#leads-table td:nth-child(7) {
+  overflow-wrap: anywhere;
+}
+
 .data-table th {
   background: #F8FAFC;
   padding: 12px 18px;

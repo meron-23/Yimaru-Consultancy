@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/style.css">
+  <link rel="stylesheet" href="/admin/style.css?v=2">
 </head>
 <body>
 
@@ -613,7 +613,11 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                   <input type="text" id="leads-search" placeholder="Search student leads by name, phone, or email...">
                 </div>
+                <label style="display:flex; align-items:center; gap:6px; font-size:13px; white-space:nowrap;">
+                  <input type="checkbox" id="leads-show-duplicates"> Show repeat submissions
+                </label>
               </div>
+              <span id="leads-filter-summary" class="text-muted" style="font-size:12px;"></span>
             </div>
 
             <!-- Leads Table -->
@@ -868,7 +872,7 @@
     </div>
   </div>
 
-  <script src="/admin/app.js?v=3"></script>
+  <script src="/admin/app.js?v=4"></script>
 </body>
 </html>
 

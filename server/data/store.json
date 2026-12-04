@@ -7690,6 +7690,15 @@
   ],
   "audit_logs": [
     {
+      "id": "log-1796390190581-pnis",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "4075403e-3cef-421a-95ea-8bbf6a939c9a",
+      "changes": {},
+      "created_at": "2026-12-04T13:16:30.581Z"
+    },
+    {
       "id": "log-1796199087021-3mh6",
       "user_id": "admin-1",
       "action": "create",
@@ -9141,6 +9150,22 @@
     }
   ],
   "chat_logs": [
+    {
+      "id": 22,
+      "created_at": "2026-12-03T18:34:46.684+00:00",
+      "session": "s3imc0mzcf1mx7vpb9d",
+      "lang": "am",
+      "question": "ምን ማድረግ ይጠብቅብኛል",
+      "answer": "ለማስተርስ ትምህርትዎ (Computer Science/Data Science) ማመልከት እንዲጀምሩ የሚከተሉትን ማድረግ ይጠብቅብዎታል፦\n\n- ሰነዶችዎን ማዘጋጀት፡ የዲግሪ ሰርቲፊኬት፣ ኦፊሻል ትራንስክሪፕት፣ ሲቪ (CV)፣ የውሳኔ ሃሳብ ሐተታዎች (Recommendation letters) እና የስራ ልምድ ማረጋገጫ ማዘጋጀት።\n- የእንግሊዝኛ ፈተና፡ እንደ ሀገሩ ፍላጎት IELTS 5.5 እስከ 6.0 ወይም ተመጣጣኝ ውጤት ማምጣት (አንዳንዴ በእንግሊዝኛ መማርዎን የሚያሳይ ደብዳቤም ይረዳል)።\n- ስኮላርሺፕ ወይም የገንዘብ ዝግጅት፡ ሙሉ ስኮላርሺፕ (እንደ ICCR ህንድ-አፍሪካ ወይም ቻይና ስኮላርሺፕ ያሉ) ለማግኘት ማመልከት።\n- ፓስፖርት ማውጣት፡ እስካሁን ከሌለዎት ትክክለኛ ፓስፖርት ማዘጋጀት።\n\nዝርዝር ሁኔታዎችን እና ቀጣይ እርምጃዎችን ከማማካሪዎቻችን ጋር በነጻ ለመወያየት በቴሌግራም (https://t.me/+251946396655)፣ በዋትስአፕ (https://wa.me/251946396655) ወይም በስልክ ቁጥር +251946396655 ያነጋግሩን።",
+      "model": "gemini-3.5-flash-lite",
+      "status": "ok",
+      "handoff": false,
+      "flagged": false,
+      "flag_note": null,
+      "reviewed": true,
+      "reviewed_by": null,
+      "page": "/"
+    },
     {
       "id": 1795508484154,
       "created_at": "2026-11-24T08:21:23.687Z",

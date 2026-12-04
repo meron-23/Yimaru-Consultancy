@@ -225,6 +225,15 @@ function initEventListeners() {
   document.getElementById('scholarships-filter-coverage').addEventListener('change', renderScholarshipsTable);
 
   document.getElementById('leads-search').addEventListener('input', renderLeadsTable);
+  document.getElementById('leads-show-duplicates').addEventListener('change', renderLeadsTable);
+  document.getElementById('leads-table-body').addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-lead-action]');
+    if (!button) return;
+    const leadId = button.dataset.leadId;
+    if (button.dataset.leadAction === 'view') window.viewLeadDetails(leadId);
+    if (button.dataset.leadAction === 'delete') window.deleteLead(leadId);
+    if (button.dataset.leadAction === 'sync') window.syncLeadToCrm(leadId);
+  });
 
   // Settings form
   document.getElementById('settings-form').addEventListener('submit', async (e) => {
@@ -260,6 +269,16 @@ function initEventListeners() {
   // Assistant filters
   document.getElementById('asst-lang-filter')?.addEventListener('change', renderChatLogsTable);
   document.getElementById('asst-flagged-filter')?.addEventListener('change', renderChatLogsTable);
+  document.getElementById('chat-logs-tbody')?.addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-chat-action]');
+    if (!button) return;
+    if (button.dataset.chatAction === 'flag') {
+      window.toggleFlagChatLog(button.dataset.chatId, button.dataset.flagged === 'true');
+    }
+    if (button.dataset.chatAction === 'review') {
+      window.markReviewedChatLog(button.dataset.chatId);
+    }
+  });
 
   // Feed AI Form submit
   document.getElementById('feed-ai-form')?.addEventListener('submit', async (e) => {
@@ -1298,8 +1317,33 @@ async function loadLeads() {
 function renderLeadsTable() {
   const tbody = document.getElementById('leads-table-body');
   const q = (document.getElementById('leads-search').value || '').toLowerCase();
+  const showDuplicates = document.getElementById('leads-show-duplicates').checked;
 
-  let list = state.leads.filter(l => {
+  const orderedLeads = [...state.leads].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  const visibleLeads = [];
+  const seenContacts = new Set();
+  let duplicateCount = 0;
+  for (const lead of orderedLeads) {
+    const email = String(lead.email || '').trim().toLowerCase();
+    const phone = String(lead.phone || '').replace(/\D/g, '');
+    const keys = [
+      ...(email ? [`email:${email}`] : []),
+      ...(phone ? [`phone:${phone}`] : [])
+    ];
+    const isDuplicate = keys.some(key => seenContacts.has(key));
+    keys.forEach(key => seenContacts.add(key));
+    if (isDuplicate) duplicateCount++;
+    if (showDuplicates || !isDuplicate) visibleLeads.push(lead);
+  }
+
+  const summary = document.getElementById('leads-filter-summary');
+  if (summary) {
+    summary.textContent = showDuplicates
+      ? `${orderedLeads.length} submissions`
+      : `${visibleLeads.length} unique students · ${duplicateCount} repeat submissions hidden`;
+  }
+
+  let list = visibleLeads.filter(l => {
     if (q) {
       return (l.name && l.name.toLowerCase().includes(q)) ||
              (l.phone && l.phone.toLowerCase().includes(q)) ||
@@ -1319,7 +1363,8 @@ function renderLeadsTable() {
     const contact = l.phone || l.email || 'N/A';
     const crmChip = l.crm_case_id 
       ? `<span class="badge badge-success" style="font-family:monospace;font-size:11px;letter-spacing:.5px;">${esc(l.crm_case_id)}</span>` 
-      : `<button class="btn btn-sm btn-outline" style="font-size:10px;padding:2px 6px;" onclick="syncLeadToCrm('${esc(l.id)}')">Sync to CRM</button>`;
+      : `<button class="btn btn-sm btn-outline" style="font-size:10px;padding:2px 6px;"
+          data-lead-action="sync" data-lead-id="${esc(String(l.id))}">Sync to CRM</button>`;
 
     return `
       <tr>
@@ -1328,10 +1373,15 @@ function renderLeadsTable() {
         <td>${esc(contact)} <span class="badge badge-subtle">${esc(l.pref || 'phone')}</span></td>
         <td>${esc(l.level || 'Undergrad')} / ${esc(l.field || 'General')}</td>
         <td>${ctrys}</td>
-        <td>${crmChip}</td>
+        <td>
+          <div style="display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
+            ${crmChip}
+            <button class="btn btn-sm btn-danger-subtle" data-lead-action="delete" data-lead-id="${esc(String(l.id))}">Delete</button>
+          </div>
+        </td>
         <td>${esc(l.source || 'website')}</td>
         <td>
-          <button class="btn btn-sm btn-secondary" onclick="viewLeadDetails('${esc(l.id)}')">View</button>
+          <button class="btn btn-sm btn-secondary" data-lead-action="view" data-lead-id="${esc(String(l.id))}">View</button>
         </td>
       </tr>
     `;
@@ -1531,7 +1581,9 @@ window.syncLeadToCrm = async function(leadId) {
     const res = await api(`/api/leads/${encodeURIComponent(leadId)}/sync-crm`, {
       method: 'POST'
     });
-    showToast(`✓ Added to Yimaru CRM Leads: ${res.caseId}`, 'success');
+    showToast(res.reused
+      ? `✓ Already linked to Yimaru CRM: ${res.caseId}`
+      : `✓ Added to Yimaru CRM Leads: ${res.caseId}`, 'success');
 
     // Update in-memory state
     const lead = state.leads.find(l => l.id === leadId);
@@ -1547,6 +1599,24 @@ window.syncLeadToCrm = async function(leadId) {
     }
   } catch (err) {
     showToast(`Failed to sync to Yimaru CRM: ${err.message}`, 'error');
+  }
+};
+
+window.deleteLead = async function(leadId) {
+  const lead = state.leads.find(l => String(l.id) === String(leadId));
+  if (!lead || !window.confirm(`Delete the student submission for ${lead.name || lead.email || lead.phone || 'this student'}? This cannot be undone.`)) {
+    return;
+  }
+
+  try {
+    await api(`/api/leads/${encodeURIComponent(leadId)}`, { method: 'DELETE' });
+    state.leads = state.leads.filter(l => String(l.id) !== String(leadId));
+    const modal = document.getElementById('lead-modal');
+    if (modal && modal.style.display === 'flex') modal.style.display = 'none';
+    renderLeadsTable();
+    showToast('Student submission deleted', 'success');
+  } catch (err) {
+    showToast('Failed to delete student submission: ' + err.message, 'error');
   }
 };
 
@@ -1718,11 +1788,13 @@ function renderChatLogsTable() {
           <div style="margin-top:4px;">${flagBadge}</div>
         </td>
         <td style="text-align:right;">
-          <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px; margin-bottom:4px;" onclick="toggleFlagChatLog(${l.id}, ${Boolean(l.flagged)})">
+          <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px; margin-bottom:4px;"
+            data-chat-action="flag" data-chat-id="${esc(String(l.id))}" data-flagged="${Boolean(l.flagged)}">
             ${l.flagged ? 'Unflag' : 'Flag'}
           </button>
           ${!l.reviewed ? `
-            <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="markReviewedChatLog(${l.id})">
+            <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;"
+              data-chat-action="review" data-chat-id="${esc(String(l.id))}">
               Review
             </button>
           ` : '<span class="text-success" style="font-size:11px;">Reviewed</span>'}
@@ -1738,7 +1810,7 @@ window.toggleFlagChatLog = async function(id, currentFlagged) {
       method: 'PUT',
       body: JSON.stringify({ flagged: !currentFlagged })
     });
-    const idx = state.chatLogs.findIndex(l => l.id === id);
+    const idx = state.chatLogs.findIndex(l => String(l.id) === String(id));
     if (idx !== -1) state.chatLogs[idx] = res.log;
     showToast(!currentFlagged ? 'Chat reply marked as flagged' : 'Chat reply unflagged', 'info');
     renderChatLogsTable();
@@ -1753,7 +1825,7 @@ window.markReviewedChatLog = async function(id) {
       method: 'PUT',
       body: JSON.stringify({ reviewed: true })
     });
-    const idx = state.chatLogs.findIndex(l => l.id === id);
+    const idx = state.chatLogs.findIndex(l => String(l.id) === String(id));
     if (idx !== -1) state.chatLogs[idx] = res.log;
     showToast('Marked as reviewed', 'success');
     renderChatLogsTable();

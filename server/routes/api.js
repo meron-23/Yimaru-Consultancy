@@ -525,29 +525,34 @@ router.get('/leads', requireAuth, async (req, res) => {
   }
 });
 
+router.delete('/leads/:id', requireAuth, async (req, res) => {
+  try {
+    const deleted = await db.deleteLead(req.params.id, req.user.id);
+    if (!deleted) return res.status(404).json({ error: 'Lead not found' });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete lead: ' + err.message });
+  }
+});
+
 /**
  * Manually synchronize an existing lead to Yimaru CRM
  */
 router.post('/leads/:id/sync-crm', requireAuth, async (req, res) => {
   try {
-    const leadId = req.params.id;
-    const leads = await db.getLeads({});
-    const lead = leads.find(l => l.id === leadId);
-    if (!lead) {
-      return res.status(404).json({ error: 'Lead not found' });
-    }
-
-    const { syncLeadToYimaruCrm } = await import('../crm/yimaruCrmSync.js');
-    const syncRes = await syncLeadToYimaruCrm(lead);
+    const syncRes = await db.syncLeadToCrm(req.params.id);
 
     if (syncRes.success) {
-      await db.updateLeadCrmCase(leadId, syncRes.caseId);
-      res.json({ success: true, caseId: syncRes.caseId, message: `Synced to Yimaru CRM Leads as ${syncRes.caseId}` });
+      const message = syncRes.reused
+        ? `Already linked to Yimaru CRM as ${syncRes.caseId}`
+        : `Synced to Yimaru CRM Leads as ${syncRes.caseId}`;
+      res.json({ success: true, caseId: syncRes.caseId, reused: Boolean(syncRes.reused), message });
     } else {
       res.status(502).json({ error: syncRes.error || 'Failed to sync to Yimaru CRM' });
     }
   } catch (err) {
-    res.status(500).json({ error: 'Sync failed: ' + err.message });
+    const status = err.message === 'Lead not found' ? 404 : 500;
+    res.status(status).json({ error: 'Sync failed: ' + err.message });
   }
 });
 

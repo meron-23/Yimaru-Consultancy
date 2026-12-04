@@ -33,6 +33,40 @@ const supabaseKey = (
 
 const isTestMode = Boolean(process.env.NODE_ENV === 'test' || process.argv[1]?.includes('run-tests') || process.env.IS_TEST);
 
+const leadSyncLocks = new Map();
+
+function leadContactKeys(lead) {
+  const email = String(lead.email || '').trim().toLowerCase();
+  const phone = String(lead.phone || '').replace(/\D/g, '');
+  return [
+    ...(email ? [`email:${email}`] : []),
+    ...(phone ? [`phone:${phone}`] : [])
+  ];
+}
+
+function leadsShareContact(first, second) {
+  const contacts = new Set(leadContactKeys(first));
+  return leadContactKeys(second).some(key => contacts.has(key));
+}
+
+async function withLeadSyncLock(keys, action) {
+  const uniqueKeys = [...new Set(keys)].sort();
+  let release;
+  const lock = new Promise(resolve => { release = resolve; });
+  const previousLocks = uniqueKeys.map(key => leadSyncLocks.get(key) || Promise.resolve());
+  uniqueKeys.forEach(key => leadSyncLocks.set(key, lock));
+  await Promise.all(previousLocks);
+
+  try {
+    return await action();
+  } finally {
+    release();
+    uniqueKeys.forEach(key => {
+      if (leadSyncLocks.get(key) === lock) leadSyncLocks.delete(key);
+    });
+  }
+}
+
 if (supabaseUrl && supabaseKey && !isTestMode) {
   try {
     supabase = createClient(supabaseUrl, supabaseKey, {
@@ -588,6 +622,8 @@ export const db = {
       updated_at: new Date().toISOString()
     };
 
+    const previousLeads = await this.getLeads();
+    const isRepeatSubmission = previousLeads.some(existing => leadsShareContact(existing, lead));
     const store = loadLocalStore();
     store.leads.unshift(lead);
     saveLocalStore(store);
@@ -600,17 +636,48 @@ export const db = {
       }
     }
 
-    // Automatically synchronize new lead to Yimaru CRM
-    try {
-      const crmRes = await syncLeadToYimaruCrm(lead);
-      if (crmRes && crmRes.success && crmRes.caseId) {
-        await this.updateLeadCrmCase(lead.id, crmRes.caseId);
+    if (isRepeatSubmission) {
+      console.info(`[CRM-SYNC] Skipping automatic sync for repeat submission: ${lead.id}`);
+    } else {
+      try {
+        await this.syncLeadToCrm(lead.id);
+      } catch (crmErr) {
+        console.warn('[CRM-SYNC] Automatic sync failed:', crmErr.message);
       }
-    } catch (crmErr) {
-      console.warn('[CRM-SYNC] Automatic sync failed:', crmErr.message);
     }
 
     return lead;
+  },
+
+  async syncLeadToCrm(leadId) {
+    const leads = await this.getLeads();
+    const lead = leads.find(item => String(item.id) === String(leadId));
+    if (!lead) throw new Error('Lead not found');
+
+    return withLeadSyncLock(leadContactKeys(lead), async () => {
+      const currentLeads = await this.getLeads();
+      const currentLead = currentLeads.find(item => String(item.id) === String(leadId));
+      if (!currentLead) throw new Error('Lead not found');
+
+      const matchingLead = currentLeads.find(item =>
+        String(item.id) !== String(currentLead.id) &&
+        item.crm_case_id &&
+        leadsShareContact(item, currentLead)
+      );
+      const existingCaseId = currentLead.crm_case_id || matchingLead?.crm_case_id;
+      if (existingCaseId) {
+        if (!currentLead.crm_case_id) {
+          await this.updateLeadCrmCase(currentLead.id, existingCaseId);
+        }
+        return { success: true, caseId: existingCaseId, reused: true };
+      }
+
+      const crmRes = await syncLeadToYimaruCrm(currentLead);
+      if (crmRes.success && crmRes.caseId) {
+        await this.updateLeadCrmCase(currentLead.id, crmRes.caseId);
+      }
+      return crmRes;
+    });
   },
 
   async updateLeadCrmCase(leadId, caseId) {
@@ -644,6 +711,23 @@ export const db = {
         console.warn('[DB] Supabase updateLeadCrmCase error:', err.message);
       }
     }
+  },
+
+  async deleteLead(leadId, user_id = null) {
+    const leads = await this.getLeads();
+    const lead = leads.find(item => String(item.id) === String(leadId));
+    if (!lead) return false;
+
+    if (supabase) {
+      const { error } = await supabase.from('leads').delete().eq('id', leadId);
+      if (error) throw new Error('Failed to delete lead from Supabase: ' + error.message);
+    }
+
+    const store = loadLocalStore();
+    store.leads = (store.leads || []).filter(item => String(item.id) !== String(leadId));
+    saveLocalStore(store);
+    this.logAudit(user_id, 'delete', 'lead', leadId, {});
+    return true;
   },
 
   // ---------------- CONTENT DOCUMENTS & AUDIT ----------------
@@ -860,26 +944,41 @@ export const db = {
   },
 
   async updateChatLog(id, updates) {
-    const numId = Number(id);
-    const store = loadLocalStore();
-    const idx = store.chat_logs.findIndex(l => l.id === numId || l.id === id);
-    if (idx === -1) throw new Error('Chat log not found');
-
-    const updated = {
-      ...store.chat_logs[idx],
-      ...updates,
-      updated_at: new Date().toISOString()
-    };
-    store.chat_logs[idx] = updated;
-    saveLocalStore(store);
-
-    if (supabase) {
-      try {
-        await supabase.from('chat_logs').update(updates).eq('id', id);
-      } catch (err) {
-        // Quiet fallback
+    const allowedUpdates = {};
+    for (const key of ['flagged', 'reviewed']) {
+      if (Object.prototype.hasOwnProperty.call(updates, key)) {
+        if (typeof updates[key] !== 'boolean') throw new Error(`${key} must be a boolean`);
+        allowedUpdates[key] = updates[key];
       }
     }
+    if (!Object.keys(allowedUpdates).length) throw new Error('No valid chat log updates provided');
+
+    let remoteRecord = null;
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('chat_logs')
+        .update(allowedUpdates)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw new Error('Failed to update chat log in Supabase: ' + error.message);
+      remoteRecord = data;
+    }
+
+    const store = loadLocalStore();
+    const idx = store.chat_logs.findIndex(l => String(l.id) === String(id));
+    if (idx === -1 && !remoteRecord) throw new Error('Chat log not found');
+
+    const updated = remoteRecord || {
+      ...store.chat_logs[idx],
+      ...allowedUpdates,
+      updated_at: new Date().toISOString()
+    };
+    if (idx === -1) store.chat_logs.unshift(updated);
+    else store.chat_logs[idx] = updated;
+    if (store.chat_logs.length > 2000) store.chat_logs.pop();
+    saveLocalStore(store);
+
     return updated;
   },
 
