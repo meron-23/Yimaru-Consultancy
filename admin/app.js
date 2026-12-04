@@ -1433,54 +1433,121 @@ function labelVal(val, map) {
   return map[k] || (String(val).charAt(0).toUpperCase() + String(val).slice(1));
 }
 
-const LEAD_ANSWER_LABELS = {
-  fname: 'First name',
-  name: 'Full name',
-  age: 'Age',
-  level: 'Education level',
-  exam: 'Grade 12 exam',
-  gpa: 'GPA / grade',
-  field: 'Field of study',
-  want: 'Desired study level',
-  goal: 'Study goal',
-  sure: 'Study plan confidence',
-  prio: 'Priorities',
-  lang: 'Willingness to learn a new language',
-  ctry: 'Preferred countries',
-  intake: 'Intended start',
-  test: 'English test taken',
-  score: 'English test score',
-  fund: 'Funding plan',
-  budget: 'Yearly budget',
-  exp: 'Work experience',
-  ref: 'Previous visa refusal',
-  pass: 'Passport status',
-  docs: 'Available documents',
-  contact: 'Preferred contact method',
-  pref: 'Preferred contact method',
-  dial: 'Phone country code',
-  phone: 'Phone number',
-  email: 'Email',
-  city: 'City',
-  consent: 'Contact consent'
+const LEAD_ANSWER_QUESTIONS = {
+  fname: 'What is your first name?',
+  name: 'What is your full name?',
+  age: 'How old are you?',
+  level: 'What is the highest level you have reached?',
+  exam: 'What was your Grade 12 national exam result?',
+  gpa: 'What is your GPA (out of 4.0)?',
+  field: 'What is your field of study?',
+  fields: 'What would you like to study? Choose up to 2 subjects.',
+  prog: 'Do you have a specific program or university in mind? (optional)',
+  want: 'Which degree do you want to study next?',
+  goal: 'What are your plans after your studies?',
+  sure: 'How sure are you about your subject?',
+  prio: 'What is most important to you? Choose up to 3.',
+  lang: 'Are you willing to learn a new language, such as Chinese or German?',
+  ctry: 'Where would you like to go?',
+  intake: 'When do you want to start your studies?',
+  test: 'Have you taken an English test?',
+  tests: 'Have you taken an English test? Choose all the tests you have taken.',
+  score: 'What was your English test score?',
+  fund: 'Who will pay for your studies?',
+  funds: 'How will you pay for your studies? Choose all that apply.',
+  budget: 'How much can you spend per year on tuition and living costs together?',
+  exp: 'How many years of work experience do you have?',
+  ref: 'Have you ever been refused a visa to any country?',
+  pass: 'Do you have a passport?',
+  docs: 'Which documents do you already have?',
+  scholarship: 'Which scholarship are you interested in?',
+  result: 'Assessment result',
+  language: 'Assessment language',
+  contact: 'How would you like us to contact you?',
+  pref: 'How should we contact you?',
+  dial: 'What is your phone country code?',
+  phone: 'What phone number should we use?',
+  email: 'What is your email address?',
+  city: 'Which city do you live in?',
+  consent: 'Do you agree that we may contact you about your study plans?'
 };
 
-function formatLeadAnswer(value) {
-  if (Array.isArray(value)) return value.map(formatLeadAnswer).join(', ');
+const SUMMARY_QUESTION_KEYS = {
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  city: 'city',
+  'contact me by': 'pref',
+  education: 'level',
+  'grade 12 exam': 'exam',
+  field: 'field',
+  wants: 'want',
+  start: 'intake',
+  countries: 'ctry',
+  english: 'test',
+  funding: 'fund',
+  passport: 'pass',
+  documents: 'docs',
+  scholarship: 'scholarship',
+  result: 'result',
+  language: 'language'
+};
+
+const LEAD_ANSWER_VALUES = {
+  level: { g12now: 'Finishing Grade 12', g12: 'Completed Grade 12', dip: 'Diploma', ba: "Bachelor's degree", ma: "Master's degree" },
+  exam: { na: 'Not released yet', lt50: 'Below 50%', '50': '50–59%', '60': '60–74%', '75': '75% or above' },
+  gpa: { lt25: 'Below 2.5', '25': '2.5–2.99', '30': '3.0–3.49', '35': '3.5 or above' },
+  want: { ba: "Bachelor's degree", ma: "Master's degree", phd: 'PhD' },
+  field: { eng: 'Engineering (civil, mechanical, electrical)', it: 'Computer science and software', health: 'Health and medicine', bus: 'Business and management', sci: 'Natural sciences', soc: 'Social sciences and development', agri: 'Agriculture and food science', art: 'Arts and design', other: 'Other or not sure yet' },
+  fields: {
+    med: 'Medicine and surgery', nurse: 'Nursing and midwifery', pharm: 'Pharmacy', pubh: 'Public health',
+    eng: 'Engineering (civil, mechanical, electrical)', it: 'Computer science and software', data: 'Data science and AI',
+    bus: 'Business and management', econ: 'Economics and finance', acc: 'Accounting', law: 'Law',
+    ir: 'Political science and international relations', soc: 'Social sciences and development', psy: 'Psychology',
+    edu: 'Education and teaching', sci: 'Natural sciences (biology, chemistry, physics)', math: 'Mathematics and statistics',
+    agri: 'Agriculture and food science', env: 'Environment and climate', vet: 'Veterinary medicine',
+    arch: 'Architecture and urban planning', art: 'Arts and design', media: 'Media, journalism and communication',
+    hum: 'Languages and humanities', tour: 'Hospitality and tourism', avi: 'Aviation', other: 'Other or not sure yet'
+  },
+  goal: { work: 'Build a career abroad', home: 'Return to Ethiopia with a strong degree', research: 'Research or a university career', biz: 'Start or grow a business', ns: 'Not sure yet' },
+  sure: { sure: 'I am sure about my subject', few: 'I am choosing between a few subjects', help: 'I would like advice on what to study' },
+  lang: { yes: 'Yes, happily', free: 'Only if a language year is included', no: 'English only, please' },
+  prio: { sch: 'A full scholarship', low: 'Low cost', work: 'Working while I study', stay: 'Staying to work after I graduate', top: 'A top-ranked university', eng: 'Classes taught in English', close: 'Close to Ethiopia', safe: 'A safe and welcoming country', comm: 'An Ethiopian community there', biz: 'Start a business after I graduate' },
+  intake: { s6: 'In the next 6 months', s12: 'In 6 to 12 months', s24: 'In 1 to 2 years', ns: 'Not sure yet', soon: 'Within the next 12 months', later: 'In 1–2 years', asap: 'As soon as possible', '6months': 'Within 6 months', '1year': 'Within 1 year', '2years': 'Within 2 years', flexible: 'Flexible / not sure' },
+  test: { none: 'Not yet', ielts: 'IELTS', det: 'Duolingo English Test', toefl: 'TOEFL' },
+  tests: { none: 'Not yet', ielts: 'IELTS', det: 'Duolingo', toefl: 'TOEFL' },
+  sc_ielts: { '5': 'Below 5.5', '5.5': '5.5', '6': '6.0', '6.5': '6.5', '7': '7.0 or above' },
+  sc_det: { '5': 'Below 95', '5.5': '95–100', '6': '105–110', '6.5': '115–120', '7': '125 or above' },
+  sc_toefl: { '5': 'Below 60', '6': '60–78', '6.5': '79–93', '7': '94 or above' },
+  fund: { self: 'Family or self-funded', sch: 'Scholarship only', both: 'Both scholarship and family funding', spon: 'A relative or sponsor abroad', sav6: 'Family savings in the bank for 6+ months', savnew: 'Family savings deposited recently' },
+  funds: { sav6: 'Family savings in the bank for 6+ months', savnew: 'Family savings deposited recently', spon: 'A sponsor abroad (relative or employer)', sch: 'I need a full scholarship' },
+  budget: { b2: 'Under $2,000', b4: '$2,000 to $4,000', b7: '$4,000 to $7,000', b12: '$7,000 to $12,000', b20: '$12,000 to $20,000', b99: 'Over $20,000', '8': 'Under $8,000', '15': '$8,000–15,000', '30': '$15,000–30,000', '99': 'Over $30,000' },
+  pass: { yes: 'Yes, I have a valid passport', proc: 'Passport is in process', no: 'Not yet' },
+  pref: { wa: 'WhatsApp', tg: 'Telegram', call: 'Phone call', mail: 'Email', email: 'Email' },
+  contact: { wa: 'WhatsApp', tg: 'Telegram', call: 'Phone call', mail: 'Email', email: 'Email' },
+  docs: { g12: 'Grade 12 certificate', deg: 'Degree or diploma certificate', tr: 'Official transcripts', auth: 'Documents authenticated by MOFA', rec: 'Recommendation letters', cv: 'CV', exp: 'Work experience letter', eng: 'English test result', none: 'None yet' }
+};
+
+function formatLeadAnswer(value, key) {
+  if (Array.isArray(value)) return value.map(item => formatLeadAnswer(item, key)).join(', ');
   if (value && typeof value === 'object') {
     return Object.entries(value)
-      .map(([key, item]) => `${key.replace(/[_-]/g, ' ')}: ${formatLeadAnswer(item)}`)
+      .map(([childKey, item]) => `${childKey.replace(/[_-]/g, ' ')}: ${formatLeadAnswer(item, childKey)}`)
       .join('; ');
   }
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  return String(value);
+  const raw = String(value);
+  const normalized = raw.toLowerCase();
+  return LEAD_ANSWER_VALUES[key]?.[normalized] ||
+    (key === 'ctry' ? COUNTRY_DISPLAY[normalized] : '') ||
+    raw;
 }
 
 function formatLeadAnswerCell(key, value) {
-  if (!/document/i.test(key)) return esc(formatLeadAnswer(value));
+  if (!/document/i.test(key)) return esc(formatLeadAnswer(value, key));
 
   const documents = (Array.isArray(value) ? value : String(value).split(/[,;·\n]+/))
-    .map(item => formatLeadAnswer(item).trim())
+    .map(item => formatLeadAnswer(item, 'docs').trim())
     .filter(Boolean);
   if (!documents.length) return '—';
 
@@ -1506,10 +1573,23 @@ function parseAssessmentSummary(summary) {
     const valueStart = match.index + match[0].length;
     const valueEnd = index + 1 < matches.length ? matches[index + 1].index : summary.length;
     const value = summary.slice(valueStart, valueEnd).replace(/^\s*[·•]\s*|\s*[·•]\s*$/g, '').trim();
-    if (value) rows.push([match[1], value]);
+    if (value) rows.push([SUMMARY_QUESTION_KEYS[match[1].toLowerCase()] || match[1], value]);
   });
 
   return rows;
+}
+
+function leadAnswerQuestion(key) {
+  const scoreTest = key.match(/^sc_(ielts|det|toefl)$/);
+  if (scoreTest) return `What was your ${scoreTest[1] === 'det' ? 'Duolingo' : scoreTest[1].toUpperCase()} score?`;
+  return LEAD_ANSWER_QUESTIONS[key] || `What is your ${key.replace(/[_-]/g, ' ')}?`;
+}
+
+function renderLeadAnswerCard(question, key, value) {
+  return `<div class="lead-answer-card">
+    <div class="lead-answer-question">${esc(question)}</div>
+    <div class="lead-answer-value">${formatLeadAnswerCell(key, value)}</div>
+  </div>`;
 }
 
 window.viewLeadDetails = function(leadId) {
@@ -1528,20 +1608,23 @@ window.viewLeadDetails = function(leadId) {
   const prefColor = (lead.pref === 'email') ? '#3B82F6' : '#9A288D';
 
   const answers = lead.answers || {};
+  const answerKeys = new Set(Object.keys(answers));
   const answerEntries = Object.entries(answers).filter(([, value]) =>
     value !== null && value !== undefined && value !== ''
+  ).filter(([key]) =>
+    !['schToo', 'result', 'language', 'countries', 'scholarship'].includes(key) &&
+    !(key === 'field' && answerKeys.has('fields')) &&
+    !(key === 'fund' && answerKeys.has('funds')) &&
+    !(key === 'test' && answerKeys.has('tests')) &&
+    !(key === 'score' && ['sc_ielts', 'sc_det', 'sc_toefl'].some(scoreKey => answerKeys.has(scoreKey)))
   );
   const summaryRows = parseAssessmentSummary(lead.summary || '');
   const selectedScholarship = state.scholarships.find(s => s.id === lead.scholarship);
   const scholarshipName = selectedScholarship?.data?.name || lead.scholarship;
   const assessmentResults = Array.isArray(lead.result) ? lead.result : [];
-
-  function tableRow(key, val, last) {
-    return `<div style="display:grid;grid-template-columns:minmax(110px, 30%) minmax(0, 1fr);border-bottom:${last ? 'none' : '1px solid var(--border)'};">
-      <div style="min-width:0;padding:9px 14px;background:var(--bg-muted);font-size:12px;font-weight:600;color:var(--text-muted);border-right:1px solid var(--border);overflow-wrap:anywhere;">${esc(key)}</div>
-      <div style="min-width:0;padding:9px 14px;font-size:13px;color:var(--text-primary);overflow-wrap:anywhere;">${formatLeadAnswerCell(key, val)}</div>
-    </div>`;
-  }
+  const questionnaireItems = answerEntries.length
+    ? answerEntries.map(([key, value]) => [leadAnswerQuestion(key), key, value])
+    : summaryRows.map(([key, value]) => [leadAnswerQuestion(key), key, value]);
 
   content.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:20px;">
@@ -1626,24 +1709,11 @@ window.viewLeadDetails = function(leadId) {
         </div>
       </div>
 
-      ${summaryRows.length > 0 ? `
+      ${questionnaireItems.length > 0 ? `
         <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:10px;">Full Assessment Details</div>
-          <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
-            ${summaryRows.map(([key, value], i) => tableRow(key, value, i === summaryRows.length - 1)).join('')}
-          </div>
-        </div>
-      ` : ''}
-
-      ${answerEntries.length > 0 ? `
-        <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:10px;">All Submitted Answers</div>
-          <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
-            ${answerEntries.map(([key, value], i) => tableRow(
-              LEAD_ANSWER_LABELS[key] || key.replace(/[_-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
-              value,
-              i === answerEntries.length - 1
-            )).join('')}
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:10px;">Student Questionnaire</div>
+          <div class="lead-answer-grid">
+            ${questionnaireItems.map(([question, key, value]) => renderLeadAnswerCard(question, key, value)).join('')}
           </div>
         </div>
       ` : ''}
