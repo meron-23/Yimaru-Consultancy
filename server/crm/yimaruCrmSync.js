@@ -14,6 +14,22 @@ const CRM_CONFIG = {
 let cachedToken = null;
 let tokenExpiresAt = 0;
 
+function formatWebsiteIntake(value) {
+  const intake = String(value || '');
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(intake);
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, 1)
+      .toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+  return ({
+    soon: 'Within 6 months',
+    s6: 'In the next 6 months',
+    s12: 'In 6 to 12 months',
+    s24: 'In 1 to 2 years',
+    ns: 'Not sure yet'
+  })[intake.toLowerCase()] || intake;
+}
+
 /**
  * Standard country name normalizer matching Yimaru CRM's COUNTRIES list
  */
@@ -227,8 +243,7 @@ export function mapLeadToCrmLead(lead, leadCode, docId) {
   const primaryCountry = targetCountries[0] || (lead.result && lead.result[0] ? normalizeCountry(String(lead.result[0].country || lead.result[0]).split(' ')[0]) : '');
 
   // Format intake
-  let intake = lead.intake || answers.intake || '';
-  if (intake.toLowerCase() === 'soon') intake = 'Within 6 months';
+  const intake = formatWebsiteIntake(lead.intake || answers.intake);
 
   // Format education level
   let education = lead.level || answers.education || '';
@@ -285,6 +300,7 @@ export function mapLeadToCrmLead(lead, leadCode, docId) {
 export function mapLeadToCrmStudent(lead, caseId) {
   const now = new Date().toISOString();
   const answers = lead.answers || {};
+  const graduationDate = String(answers.graduationDate || '');
 
   // Normalize target countries
   const rawCountries = Array.isArray(lead.countries) ? lead.countries : (lead.countries ? [lead.countries] : []);
@@ -300,8 +316,7 @@ export function mapLeadToCrmStudent(lead, caseId) {
   const sponsorType = isScholarship ? 'scholarship' : 'self';
 
   // Format intake
-  let intake = lead.intake || answers.intake || '';
-  if (intake.toLowerCase() === 'soon') intake = 'Within 6 months';
+  const intake = formatWebsiteIntake(lead.intake || answers.intake);
 
   // Format education level
   let education = lead.level || answers.education || '';
@@ -334,7 +349,7 @@ export function mapLeadToCrmStudent(lead, caseId) {
     age: answers.age ? String(answers.age) : '',
     education: education,
     gpa: answers.gpa ? String(answers.gpa) : '',
-    graduationYear: answers.graduationYear ? String(answers.graduationYear) : '',
+    graduationYear: answers.graduationYear ? String(answers.graduationYear) : /^\d{4}-\d{2}$/.test(graduationDate) ? graduationDate.slice(0, 4) : '',
     fieldOfStudy: lead.field || answers.field || '',
     englishProficiency: answers.english || '',
     workExperience: answers.work_exp || answers.workExperience || '',

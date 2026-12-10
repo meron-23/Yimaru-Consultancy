@@ -9,6 +9,7 @@ import {
   processWithAI,
   regenerateTranslation
 } from '../server/ai/index.js';
+import { mapLeadToCrmLead, mapLeadToCrmStudent } from '../server/crm/yimaruCrmSync.js';
 
 let server;
 let baseUrl = '';
@@ -425,6 +426,19 @@ async function runAllTests() {
       const foundCtry = pubCtryCheck.data.countries.find(c => c.id === ctryId);
       assert(Boolean(foundCtry), 'New destination appears live on the public website');
     }
+
+    // Test 13: Website lead education and intake mapping
+    console.log('\n--- Test 13: Website Lead Education & Intake Mapping ---');
+    const mappedLead = {
+      name: 'Test Student',
+      intake: '2027-03',
+      answers: { graduationDate: '2024-06' }
+    };
+    const crmLead = mapLeadToCrmLead(mappedLead, 'L-TEST', 'website-test');
+    const crmStudent = mapLeadToCrmStudent(mappedLead, 'CASE-TEST');
+    assert(crmLead.intake === 'March 2027', 'Formats planned intake dates for CRM leads');
+    assert(crmStudent.intendedIntake === 'March 2027', 'Formats planned intake dates for CRM students');
+    assert(crmStudent.graduationYear === '2024', 'Maps graduation date into the CRM graduation year');
 
     // -------------------------------------------------------------
     // Summary

@@ -1438,6 +1438,7 @@ const LEAD_ANSWER_QUESTIONS = {
   name: 'What is your full name?',
   age: 'How old are you?',
   level: 'What is the highest level you have reached?',
+  graduationDate: 'When did you graduate, or when do you expect to graduate?',
   exam: 'What was your Grade 12 national exam result?',
   gpa: 'What is your GPA (out of 4.0)?',
   field: 'What is your field of study?',
@@ -1449,7 +1450,7 @@ const LEAD_ANSWER_QUESTIONS = {
   prio: 'What is most important to you? Choose up to 3.',
   lang: 'Are you willing to learn a new language, such as Chinese or German?',
   ctry: 'Where would you like to go?',
-  intake: 'When do you want to start your studies?',
+  intake: 'Which intake are you planning to pursue?',
   test: 'Have you taken an English test?',
   tests: 'Have you taken an English test? Choose all the tests you have taken.',
   score: 'What was your English test score?',
@@ -1469,6 +1470,9 @@ const LEAD_ANSWER_QUESTIONS = {
   phone: 'What phone number should we use?',
   email: 'What is your email address?',
   city: 'Which city do you live in?',
+  'planned intake': 'Which intake are you planning to pursue?',
+  graduation: 'When did you graduate, or when do you expect to graduate?',
+  'graduation date': 'When did you graduate, or when do you expect to graduate?',
   consent: 'Do you agree that we may contact you about your study plans?'
 };
 
@@ -1483,6 +1487,9 @@ const SUMMARY_QUESTION_KEYS = {
   field: 'field',
   wants: 'want',
   start: 'intake',
+  'planned intake': 'intake',
+  graduation: 'graduationDate',
+  'graduation date': 'graduationDate',
   countries: 'ctry',
   english: 'test',
   funding: 'fund',
@@ -1513,7 +1520,7 @@ const LEAD_ANSWER_VALUES = {
   sure: { sure: 'I am sure about my subject', few: 'I am choosing between a few subjects', help: 'I would like advice on what to study' },
   lang: { yes: 'Yes, happily', free: 'Only if a language year is included', no: 'English only, please' },
   prio: { sch: 'A full scholarship', low: 'Low cost', work: 'Working while I study', stay: 'Staying to work after I graduate', top: 'A top-ranked university', eng: 'Classes taught in English', close: 'Close to Ethiopia', safe: 'A safe and welcoming country', comm: 'An Ethiopian community there', biz: 'Start a business after I graduate' },
-  intake: { s6: 'In the next 6 months', s12: 'In 6 to 12 months', s24: 'In 1 to 2 years', ns: 'Not sure yet', soon: 'Within the next 12 months', later: 'In 1–2 years', asap: 'As soon as possible', '6months': 'Within 6 months', '1year': 'Within 1 year', '2years': 'Within 2 years', flexible: 'Flexible / not sure' },
+  intake: { s6: 'In the next 6 months', s12: 'In 6 to 12 months', s24: 'In 1 to 2 years', ns: 'Not sure yet', soon: 'Within the next 12 months', later: 'In 1–2 years', asap: 'Within the next 6 months', '6months': 'Within 6 months', '1year': 'Within 1 year', '2years': 'Within 2 years', flexible: 'Flexible / not sure' },
   test: { none: 'Not yet', ielts: 'IELTS', det: 'Duolingo English Test', toefl: 'TOEFL' },
   tests: { none: 'Not yet', ielts: 'IELTS', det: 'Duolingo', toefl: 'TOEFL' },
   sc_ielts: { '5': 'Below 5.5', '5.5': '5.5', '6': '6.0', '6.5': '6.5', '7': '7.0 or above' },
@@ -1538,6 +1545,11 @@ function formatLeadAnswer(value, key) {
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   const raw = String(value);
   const normalized = raw.toLowerCase();
+  if (key === 'intake' || key === 'graduationDate') {
+    const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(raw);
+    if (match) return new Date(Number(match[1]), Number(match[2]) - 1, 1)
+      .toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
   return LEAD_ANSWER_VALUES[key]?.[normalized] ||
     (key === 'ctry' ? COUNTRY_DISPLAY[normalized] : '') ||
     raw;
@@ -1559,7 +1571,7 @@ function formatLeadAnswerCell(key, value) {
 function parseAssessmentSummary(summary) {
   if (!summary) return [];
 
-  const labelPattern = /\b(Contact me by|Grade 12 exam|Name|Email|Phone|City|Education|Field|Wants|Start|Countries|English|Funding|Passport|Documents|Scholarship|Result|Language):\s*/gi;
+  const labelPattern = /\b(Contact me by|Grade 12 exam|Planned intake|Graduation date|Graduation|Name|Email|Phone|City|Education|Field|Wants|Start|Countries|English|Funding|Passport|Documents|Scholarship|Result|Language):\s*/gi;
   const matches = [...summary.matchAll(labelPattern)];
   if (!matches.length) return [['Assessment', summary.trim()]];
 
@@ -1681,7 +1693,7 @@ window.viewLeadDetails = function(leadId) {
           </div>
           <div style="background:var(--bg-muted);padding:11px 14px;border-radius:var(--radius-md);">
             <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">Target Intake</div>
-            <div style="font-weight:600;font-size:13px;">${esc(labelVal(lead.intake, INTAKE_LABELS))}</div>
+            <div style="font-weight:600;font-size:13px;">${esc(formatLeadAnswer(lead.intake || '', 'intake') || labelVal(lead.intake, INTAKE_LABELS))}</div>
           </div>
           <div style="background:var(--bg-muted);padding:11px 14px;border-radius:var(--radius-md);">
             <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">UI Language</div>
