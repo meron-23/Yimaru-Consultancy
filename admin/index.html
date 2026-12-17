@@ -216,7 +216,7 @@
                       <strong>Unsynced Leads:</strong>
                       <span id="dash-unsynced-leads-txt">Checking CRM status...</span>
                     </div>
-                    <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="switchTab('leads')">View Leads</button>
+                    <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="viewUnsyncedLeads()">View Leads</button>
                   </div>
                   <div class="health-item" style="padding:8px 0; border-bottom:1px solid #f1f5f9;">
                     <span style="font-size:16px;">🚩</span>
@@ -613,6 +613,11 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                   <input type="text" id="leads-search" placeholder="Search student leads by name, phone, or email...">
                 </div>
+                <select id="leads-filter-crm" class="filter-select" aria-label="Filter leads by CRM sync status">
+                  <option value="all">All CRM Status</option>
+                  <option value="unsynced">Unsynced Only</option>
+                  <option value="synced">Synced Only</option>
+                </select>
                 <label style="display:flex; align-items:center; gap:6px; font-size:13px; white-space:nowrap;">
                   <input type="checkbox" id="leads-show-duplicates"> Show repeat submissions
                 </label>

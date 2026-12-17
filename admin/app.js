@@ -225,6 +225,7 @@ function initEventListeners() {
   document.getElementById('scholarships-filter-coverage').addEventListener('change', renderScholarshipsTable);
 
   document.getElementById('leads-search').addEventListener('input', renderLeadsTable);
+  document.getElementById('leads-filter-crm')?.addEventListener('change', renderLeadsTable);
   document.getElementById('leads-show-duplicates').addEventListener('change', renderLeadsTable);
   document.getElementById('leads-table-body').addEventListener('click', (e) => {
     const button = e.target.closest('button[data-lead-action]');
@@ -1321,9 +1322,16 @@ async function loadLeads() {
   }
 }
 
+window.viewUnsyncedLeads = function() {
+  const crmSelect = document.getElementById('leads-filter-crm');
+  if (crmSelect) crmSelect.value = 'unsynced';
+  switchTab('leads');
+};
+
 function renderLeadsTable() {
   const tbody = document.getElementById('leads-table-body');
   const q = (document.getElementById('leads-search').value || '').toLowerCase();
+  const crmFilter = document.getElementById('leads-filter-crm')?.value || 'all';
   const showDuplicates = document.getElementById('leads-show-duplicates').checked;
 
   const orderedLeads = [...state.leads].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -1343,14 +1351,9 @@ function renderLeadsTable() {
     if (showDuplicates || !isDuplicate) visibleLeads.push(lead);
   }
 
-  const summary = document.getElementById('leads-filter-summary');
-  if (summary) {
-    summary.textContent = showDuplicates
-      ? `${orderedLeads.length} submissions`
-      : `${visibleLeads.length} unique students · ${duplicateCount} repeat submissions hidden`;
-  }
-
   let list = visibleLeads.filter(l => {
+    if (crmFilter === 'unsynced' && l.crm_case_id) return false;
+    if (crmFilter === 'synced' && !l.crm_case_id) return false;
     if (q) {
       return (l.name && l.name.toLowerCase().includes(q)) ||
              (l.phone && l.phone.toLowerCase().includes(q)) ||
@@ -1359,8 +1362,22 @@ function renderLeadsTable() {
     return true;
   });
 
+  const unsyncedCount = visibleLeads.filter(l => !l.crm_case_id).length;
+  const summary = document.getElementById('leads-filter-summary');
+  if (summary) {
+    const baseSummary = showDuplicates
+      ? `${orderedLeads.length} submissions`
+      : `${visibleLeads.length} unique students · ${duplicateCount} repeat submissions hidden`;
+    summary.textContent = (crmFilter !== 'all' || q)
+      ? `${list.length} shown (${unsyncedCount} unsynced) · ${baseSummary}`
+      : `${baseSummary} · ${unsyncedCount} unsynced`;
+  }
+
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 32px; color: var(--text-muted);">No student leads recorded yet. Submissions from the website checker will appear here in real-time.</td></tr>`;
+    const emptyMsg = state.leads.length > 0
+      ? 'No student leads match your current search or filter.'
+      : 'No student leads recorded yet. Submissions from the website checker will appear here in real-time.';
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 32px; color: var(--text-muted);">${emptyMsg}</td></tr>`;
     return;
   }
 
