@@ -664,12 +664,24 @@ export const db = {
         item.crm_case_id &&
         leadsShareContact(item, currentLead)
       );
-      const existingCaseId = currentLead.crm_case_id || matchingLead?.crm_case_id;
-      if (existingCaseId) {
-        if (!currentLead.crm_case_id) {
-          await this.updateLeadCrmCase(currentLead.id, existingCaseId);
+      if (currentLead.crm_case_id) {
+        const crmRes = await syncLeadToYimaruCrm(currentLead, {
+          existingCaseId: currentLead.crm_case_id
+        });
+        if (crmRes.success && crmRes.caseId) {
+          await this.updateLeadCrmCase(currentLead.id, crmRes.caseId);
         }
-        return { success: true, caseId: existingCaseId, reused: true };
+        return crmRes;
+      }
+
+      if (matchingLead?.crm_case_id) {
+        const crmRes = await syncLeadToYimaruCrm(currentLead, {
+          existingCaseId: matchingLead.crm_case_id
+        });
+        if (crmRes.success && crmRes.caseId) {
+          await this.updateLeadCrmCase(currentLead.id, crmRes.caseId);
+        }
+        return crmRes;
       }
 
       const crmRes = await syncLeadToYimaruCrm(currentLead);

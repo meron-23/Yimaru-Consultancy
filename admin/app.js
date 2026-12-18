@@ -1759,7 +1759,9 @@ window.syncLeadToCrm = async function(leadId) {
     const res = await api(`/api/leads/${encodeURIComponent(leadId)}/sync-crm`, {
       method: 'POST'
     });
-    showToast(res.reused
+    showToast(res.updated
+      ? `✓ Updated existing Yimaru CRM lead: ${res.caseId}`
+      : res.reused
       ? `✓ Already linked to Yimaru CRM: ${res.caseId}`
       : `✓ Added to Yimaru CRM Leads: ${res.caseId}`, 'success');
 

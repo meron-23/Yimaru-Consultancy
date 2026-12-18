@@ -543,10 +543,18 @@ router.post('/leads/:id/sync-crm', requireAuth, async (req, res) => {
     const syncRes = await db.syncLeadToCrm(req.params.id);
 
     if (syncRes.success) {
-      const message = syncRes.reused
+      const message = syncRes.updated
+        ? `Updated existing Yimaru CRM lead ${syncRes.caseId}`
+        : syncRes.reused
         ? `Already linked to Yimaru CRM as ${syncRes.caseId}`
         : `Synced to Yimaru CRM Leads as ${syncRes.caseId}`;
-      res.json({ success: true, caseId: syncRes.caseId, reused: Boolean(syncRes.reused), message });
+      res.json({
+        success: true,
+        caseId: syncRes.caseId,
+        reused: Boolean(syncRes.reused),
+        updated: Boolean(syncRes.updated),
+        message
+      });
     } else {
       res.status(502).json({ error: syncRes.error || 'Failed to sync to Yimaru CRM' });
     }

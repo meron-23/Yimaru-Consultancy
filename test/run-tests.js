@@ -334,6 +334,15 @@ async function runAllTests() {
       const foundLead = leadsList.data.find(l => l.email === mockLead.email);
       assert(Boolean(foundLead), 'Submitted lead is recorded and visible to content managers in admin dashboard');
 
+      const resyncRes = await request(`/api/leads/${leadRes.data.leadId}/sync-crm`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      assert(
+        resyncRes.status === 200 && resyncRes.data.updated && resyncRes.data.caseId === foundLead.crm_case_id,
+        'Resync updates an already linked CRM lead instead of stopping at its stored link'
+      );
+
       const repeatRes = await request('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -353,8 +362,9 @@ async function runAllTests() {
         headers: { Authorization: `Bearer ${adminToken}` }
       });
       assert(
-        repeatSync.status === 200 && repeatSync.data.reused && repeatSync.data.caseId === foundLead.crm_case_id,
-        'Repeat submission reuses the existing CRM lead instead of creating another'
+        repeatSync.status === 200 && repeatSync.data.reused && repeatSync.data.updated &&
+          repeatSync.data.caseId === foundLead.crm_case_id,
+        'Repeat submission updates the existing CRM lead instead of creating another'
       );
 
       const deleteRepeat = await request(`/api/leads/${repeatRes.data.leadId}`, {
