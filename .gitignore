@@ -10,6 +10,10 @@ node_modules/
 *.log
 npm-debug.log*
 
+# Cloudflare Pages build output
+dist/
+.wrangler/
+
 # OS Files
 .DS_Store
 Thumbs.db
