@@ -9,7 +9,7 @@ import {
   processWithAI,
   regenerateTranslation
 } from '../server/ai/index.js';
-import { mapLeadToCrmLead, mapLeadToCrmStudent } from '../server/crm/yimaruCrmSync.js';
+import { mapLeadToCrmLead, mapLeadToCrmStudent, syncLeadToYimaruCrm } from '../server/crm/yimaruCrmSync.js';
 
 let server;
 let baseUrl = '';
@@ -449,6 +449,66 @@ async function runAllTests() {
     assert(crmLead.intake === 'March 2027', 'Formats planned intake dates for CRM leads');
     assert(crmStudent.intendedIntake === 'March 2027', 'Formats planned intake dates for CRM students');
     assert(crmStudent.graduationYear === '2024', 'Maps graduation date into the CRM graduation year');
+
+    const originalFetch = globalThis.fetch;
+    const originalCrmEnv = {
+      CRM_SUPABASE_URL: process.env.CRM_SUPABASE_URL,
+      CRM_SUPABASE_SECRET_KEY: process.env.CRM_SUPABASE_SECRET_KEY,
+      CRM_SUPABASE_SERVICE_ROLE_KEY: process.env.CRM_SUPABASE_SERVICE_ROLE_KEY,
+      ENABLE_CRM_TEST_WRITE: process.env.ENABLE_CRM_TEST_WRITE
+    };
+    const crmRows = [];
+    process.env.CRM_SUPABASE_URL = 'https://crm-test.supabase.co';
+    process.env.CRM_SUPABASE_SECRET_KEY = 'sb_secret_test-key';
+    process.env.ENABLE_CRM_TEST_WRITE = '1';
+    globalThis.fetch = async (input, options = {}) => {
+      const url = new URL(input);
+      assert(url.hostname === 'crm-test.supabase.co', 'CRM sync targets its dedicated Supabase project');
+      assert(options.headers.apikey === 'sb_secret_test-key' && !options.headers.Authorization, 'CRM secret key uses the Supabase API key header without a Bearer token');
+      if (options.method === 'POST') {
+        const row = JSON.parse(options.body);
+        const existingIndex = crmRows.findIndex(item =>
+          item.collection === row.collection && item.id === row.id
+        );
+        if (existingIndex >= 0) crmRows[existingIndex] = row;
+        else crmRows.push(row);
+        return new Response(JSON.stringify([row]), { status: 201 });
+      }
+      const page = crmRows
+        .filter(row => row.collection === 'leads')
+        .slice(Number(url.searchParams.get('offset') || 0), Number(url.searchParams.get('offset') || 0) + 1000)
+        .map(({ id, payload }) => ({ id, payload }));
+      return new Response(JSON.stringify(page), { status: 200 });
+    };
+
+    try {
+      const websiteLead = {
+        id: 'website-sync-test',
+        name: 'Test Student',
+        phone: '+251900000000',
+        answers: {},
+        countries: ['germany']
+      };
+      const created = await syncLeadToYimaruCrm(websiteLead);
+      assert(created.success && created.caseId === 'L-001', 'Creates a CRM lead through Supabase with the next lead code');
+      assert(crmRows[0]?.collection === 'leads' && crmRows[0]?.payload?.id === 'web-website-sync-test', 'Stores CRM lead data in crm_records payload');
+
+      crmRows[0].payload.status = 'converted';
+      crmRows[0].payload.calls = [{ outcome: 'answered' }];
+      crmRows[0].payload.notes = 'CRM team note';
+      const updated = await syncLeadToYimaruCrm(
+        { ...websiteLead, name: 'Updated Student' },
+        { existingCaseId: 'L-001' }
+      );
+      assert(updated.success && updated.updated && updated.lead.name === 'Updated Student', 'Updates a linked CRM record in Supabase');
+      assert(updated.lead.status === 'converted' && updated.lead.calls.length === 1 && updated.lead.notes === 'CRM team note', 'Preserves CRM-owned status, call history, and notes on re-sync');
+    } finally {
+      globalThis.fetch = originalFetch;
+      for (const [key, value] of Object.entries(originalCrmEnv)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
 
     // -------------------------------------------------------------
     // Summary

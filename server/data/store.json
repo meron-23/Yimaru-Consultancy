@@ -3867,6 +3867,192 @@
       "created_at": "2026-12-22T07:11:43.332Z",
       "updated_at": "2026-12-22T07:11:43.332Z",
       "created_by": "admin-1"
+    },
+    {
+      "id": "ireland-test-1797949079717",
+      "data": {
+        "id": "ireland-test-1797949079717",
+        "f": "ie",
+        "reg": "eu",
+        "code": "IRE",
+        "name": [
+          "Ireland",
+          "Ireland (በአማርኛ)",
+          "Ireland (Afaan Oromoo)",
+          "Ireland (ትግርኛ)"
+        ],
+        "tag": [
+          "High quality education and vibrant international community in Ireland",
+          "በIreland ጥራት ያለው ትምህርት እና ተመጣጣኝ ወጪ",
+          "Barnoota qulqullina qabu fi baasii madaalawaa Ireland keessatti",
+          "ጽሬት ዘለዎ ትምህርትን ምቹእ መነባብሮን ኣብ Ireland"
+        ],
+        "tu": "€9",
+        "li": "expenses: €800–1",
+        "en": "6",
+        "wk": [
+          "Up to 20 hours a week during study",
+          "በትምህርት ወቅት በሳምንት እስከ 20 ሰዓት",
+          "Yeroo barnootaa torbanitti hanga sa'a 20",
+          "ኣብ ግዜ ትምህርቲ ኣብ ሰሙን ክሳብ 20 ሰዓት"
+        ],
+        "desc": [
+          "Ireland offers accredited universities and attractive post-study opportunities for Ethiopian students.",
+          "Ireland ለኢትዮጵያውያን ተማሪዎች እውቅና ያላቸው ዩኒቨርሲቲዎችን እና ከምረቃ በኋላ የስራ እድሎችን ይሰጣል።",
+          "Ireland barattoota Itoophiyaaf yuunivarsiitiiwwan beekamoo fi carraa hojii eebba boodaa kenna.",
+          "Ireland ንተማሃሮ ኢትዮጵያ ፍሉጣት ዩኒቨርሲቲታትን ድሕሪ ምምራቕ ናይ ስራሕ ዕድላትን ይህብ።"
+        ],
+        "facts": {
+          "tu": "€9,000–25,000/yr depending on institution and program.",
+          "li": "€800–1,200/mo.",
+          "in": "September · February",
+          "pr": "4–8 weeks",
+          "la": "English & National Language"
+        },
+        "fields": [
+          "Engineering",
+          "Computer Science & IT",
+          "Business & Management",
+          "Health Sciences"
+        ],
+        "unis": [
+          "National University",
+          "Technical University",
+          "State University"
+        ],
+        "visa": "National Student Visa (Type D)",
+        "steps": [
+          "Get admission letter from an accredited university",
+          "Prepare financial evidence and proof of accommodation",
+          "Authenticate educational certificates at Ministry of Foreign Affairs",
+          "Submit student visa application to the Embassy"
+        ],
+        "work": [
+          "Students are permitted to work part-time during the semester and full-time in vacations.",
+          "ተማሪዎች በትምህርት ጊዜ በትርፍ ሰዓት፣ በእረፍት ወቅት ደግሞ በሙሉ ጊዜ እንዲሰሩ ይፈቀድላቸዋል።",
+          "Barattoonni yeroo barnootaa yeroo gartokkee, yeroo boqonnaa ammoo yeroo guutuu akka hojjetan ni hayyamama.",
+          "ተማሃሮ ኣብ ግዜ ትምህርቲ ናይ ትርፊ ግዜ፣ ኣብ ዕረፍቲ ድማ ምሉእ ግዜ ክሰርሑ ፍቑድ እዩ።"
+        ],
+        "sch": [],
+        "tips": [
+          [
+            "Submit applications early to secure student housing and visa interview dates.",
+            "የተማሪዎች መኖሪያ እና የቪዛ ቀጠሮ ለማግኘት ማመልከቻዎችን ቀድመው ያስገቡ።",
+            "Mana jireenyaa barattootaa fi beellama viizaa argachuuf daftee iyyadhu.",
+            "መንበሪ ተማሃሮን ቆጸራ ቪዛን ንምርካብ ምምልካትካ ቀልጢፍካ ኣቕርብ።"
+          ]
+        ],
+        "min": {
+          "ielts": 6,
+          "budget": 8000
+        },
+        "geo": [
+          20,
+          50
+        ]
+      },
+      "featured": false,
+      "sort": 41,
+      "status": "published",
+      "published": true,
+      "source_url": "",
+      "source_metadata": {},
+      "created_at": "2026-12-22T14:17:59.719Z",
+      "updated_at": "2026-12-22T14:17:59.719Z",
+      "created_by": "admin-1"
+    },
+    {
+      "id": "ireland-test-1797949389691",
+      "data": {
+        "id": "ireland-test-1797949389691",
+        "f": "ie",
+        "reg": "eu",
+        "code": "IRE",
+        "name": [
+          "Ireland",
+          "Ireland (በአማርኛ)",
+          "Ireland (Afaan Oromoo)",
+          "Ireland (ትግርኛ)"
+        ],
+        "tag": [
+          "High quality education and vibrant international community in Ireland",
+          "በIreland ጥራት ያለው ትምህርት እና ተመጣጣኝ ወጪ",
+          "Barnoota qulqullina qabu fi baasii madaalawaa Ireland keessatti",
+          "ጽሬት ዘለዎ ትምህርትን ምቹእ መነባብሮን ኣብ Ireland"
+        ],
+        "tu": "€9",
+        "li": "expenses: €800–1",
+        "en": "6",
+        "wk": [
+          "Up to 20 hours a week during study",
+          "በትምህርት ወቅት በሳምንት እስከ 20 ሰዓት",
+          "Yeroo barnootaa torbanitti hanga sa'a 20",
+          "ኣብ ግዜ ትምህርቲ ኣብ ሰሙን ክሳብ 20 ሰዓት"
+        ],
+        "desc": [
+          "Ireland offers accredited universities and attractive post-study opportunities for Ethiopian students.",
+          "Ireland ለኢትዮጵያውያን ተማሪዎች እውቅና ያላቸው ዩኒቨርሲቲዎችን እና ከምረቃ በኋላ የስራ እድሎችን ይሰጣል።",
+          "Ireland barattoota Itoophiyaaf yuunivarsiitiiwwan beekamoo fi carraa hojii eebba boodaa kenna.",
+          "Ireland ንተማሃሮ ኢትዮጵያ ፍሉጣት ዩኒቨርሲቲታትን ድሕሪ ምምራቕ ናይ ስራሕ ዕድላትን ይህብ።"
+        ],
+        "facts": {
+          "tu": "€9,000–25,000/yr depending on institution and program.",
+          "li": "€800–1,200/mo.",
+          "in": "September · February",
+          "pr": "4–8 weeks",
+          "la": "English & National Language"
+        },
+        "fields": [
+          "Engineering",
+          "Computer Science & IT",
+          "Business & Management",
+          "Health Sciences"
+        ],
+        "unis": [
+          "National University",
+          "Technical University",
+          "State University"
+        ],
+        "visa": "National Student Visa (Type D)",
+        "steps": [
+          "Get admission letter from an accredited university",
+          "Prepare financial evidence and proof of accommodation",
+          "Authenticate educational certificates at Ministry of Foreign Affairs",
+          "Submit student visa application to the Embassy"
+        ],
+        "work": [
+          "Students are permitted to work part-time during the semester and full-time in vacations.",
+          "ተማሪዎች በትምህርት ጊዜ በትርፍ ሰዓት፣ በእረፍት ወቅት ደግሞ በሙሉ ጊዜ እንዲሰሩ ይፈቀድላቸዋል።",
+          "Barattoonni yeroo barnootaa yeroo gartokkee, yeroo boqonnaa ammoo yeroo guutuu akka hojjetan ni hayyamama.",
+          "ተማሃሮ ኣብ ግዜ ትምህርቲ ናይ ትርፊ ግዜ፣ ኣብ ዕረፍቲ ድማ ምሉእ ግዜ ክሰርሑ ፍቑድ እዩ።"
+        ],
+        "sch": [],
+        "tips": [
+          [
+            "Submit applications early to secure student housing and visa interview dates.",
+            "የተማሪዎች መኖሪያ እና የቪዛ ቀጠሮ ለማግኘት ማመልከቻዎችን ቀድመው ያስገቡ።",
+            "Mana jireenyaa barattootaa fi beellama viizaa argachuuf daftee iyyadhu.",
+            "መንበሪ ተማሃሮን ቆጸራ ቪዛን ንምርካብ ምምልካትካ ቀልጢፍካ ኣቕርብ።"
+          ]
+        ],
+        "min": {
+          "ielts": 6,
+          "budget": 8000
+        },
+        "geo": [
+          20,
+          50
+        ]
+      },
+      "featured": false,
+      "sort": 42,
+      "status": "published",
+      "published": true,
+      "source_url": "",
+      "source_metadata": {},
+      "created_at": "2026-12-22T14:23:09.695Z",
+      "updated_at": "2026-12-22T14:23:09.695Z",
+      "created_by": "admin-1"
     }
   ],
   "scholarships": [
@@ -6816,6 +7002,156 @@
       "created_at": "2026-12-22T07:11:42.566Z",
       "updated_at": "2026-12-22T07:11:42.696Z",
       "created_by": "admin-1"
+    },
+    {
+      "id": "test-turkiye-scholarship-1797949079050",
+      "data": {
+        "id": "test-turkiye-scholarship-1797949079050",
+        "name": "Scholarships 2026 / 2027",
+        "fl": [
+          "eu"
+        ],
+        "code": "MULTI",
+        "lv": [
+          "ma",
+          "phd"
+        ],
+        "cov": "full",
+        "mo": [
+          10,
+          11,
+          12,
+          1
+        ],
+        "inc": [
+          "tuition",
+          "stipend",
+          "housing"
+        ],
+        "covers": [
+          "Updated 100% Tuition Waiver and Living Allowance",
+          "የትምህርት ክፍያ ሽፋን እና ወርሃዊ የኑሮ አበል",
+          "Kaffaltii barnootaa fi qarshii jireenyaa ji'aa",
+          "ናይ ትምህርቲ ክፍሊት ሽፍንን ወርሓዊ ናይ መነባብሮ ኣበልን"
+        ],
+        "win": [
+          "Usually open October to January annually",
+          "ብዙውን ጊዜ በየዓመቱ ከጥቅምት እስከ ጥር ክፍት ነው",
+          "Yeroo baay'ee waggaatti Onkololeessa hanga Amajjii banaadha",
+          "መብዛሕትኡ ግዜ ኣብ ዓመት ካብ ጥቅምቲ ክሳብ ጥሪ ክፉት እዩ"
+        ],
+        "who": [
+          [
+            "Bachelor degree with strong academic standing",
+            "ጠንካራ የትምህርት ውጤት ያለው የመጀመሪያ ዲግሪ",
+            "Digrii jalqabaa qabxii barnootaa cimaa qabu",
+            "ሓያል ውጽኢት ትምህርቲ ዘለዎ ቀዳማይ ዲግሪ"
+          ],
+          [
+            "Proficiency in English (IELTS, TOEFL or Duolingo)",
+            "በእንግሊዝኛ ቋንቋ ብቃት (IELTS፣ TOEFL ወይም Duolingo)",
+            "Dandeettii afaan Ingiliffaa (IELTS, TOEFL ykn Duolingo)",
+            "ብቕዓት ቋንቋ እንግሊዝኛ (IELTS፣ TOEFL ወይ Duolingo)"
+          ],
+          [
+            "Commitment to return and contribute to community development",
+            "ትምህርትን አጠናቆ ወደ ሀገር በመመለስ ለማህበረሰብ ልማት አስተዋጽኦ የማድረግ ቁርጠኝነት",
+            "Barnoota xumuruun gara biyyaatti deebi'uuf kutannoo qabaachuu",
+            "ትምህርቲ ወዲእካ ናብ ሃገርካ ንምምላስን ንማሕበረሰብ ንምግልጋልን ዘሎ ተወፋይነት"
+          ]
+        ],
+        "note": [
+          "Early submission and a compelling personal statement significantly increase selection probability.",
+          "ቀድሞ ማመልከትና ጠንካራ የፍላጎት ደብዳቤ (Statement of Purpose) የማለፍ እድልን በከፍተኛ ሁኔታ ይጨምራል።",
+          "Dafanii iyyachuu fi xalayaa kaka'umsaa cimaa qabaachuun carraa kee ni dabala.",
+          "ቀልጢፍካ ምምልካትን ሓያል ደብዳቤ ድሌትን ምድላው ናይ ምሕራይ ዕድልካ ብዓቢኡ ይውስኽ።"
+        ],
+        "url": "https://www.turkiyeburslari.gov.tr"
+      },
+      "featured": false,
+      "sort": 41,
+      "status": "archived",
+      "published": false,
+      "source_url": "",
+      "source_metadata": {},
+      "created_at": "2026-12-22T14:17:59.054Z",
+      "updated_at": "2026-12-22T14:17:59.185Z",
+      "created_by": "admin-1"
+    },
+    {
+      "id": "test-turkiye-scholarship-1797949389012",
+      "data": {
+        "id": "test-turkiye-scholarship-1797949389012",
+        "name": "Scholarships 2026 / 2027",
+        "fl": [
+          "eu"
+        ],
+        "code": "MULTI",
+        "lv": [
+          "ma",
+          "phd"
+        ],
+        "cov": "full",
+        "mo": [
+          10,
+          11,
+          12,
+          1
+        ],
+        "inc": [
+          "tuition",
+          "stipend",
+          "housing"
+        ],
+        "covers": [
+          "Updated 100% Tuition Waiver and Living Allowance",
+          "የትምህርት ክፍያ ሽፋን እና ወርሃዊ የኑሮ አበል",
+          "Kaffaltii barnootaa fi qarshii jireenyaa ji'aa",
+          "ናይ ትምህርቲ ክፍሊት ሽፍንን ወርሓዊ ናይ መነባብሮ ኣበልን"
+        ],
+        "win": [
+          "Usually open October to January annually",
+          "ብዙውን ጊዜ በየዓመቱ ከጥቅምት እስከ ጥር ክፍት ነው",
+          "Yeroo baay'ee waggaatti Onkololeessa hanga Amajjii banaadha",
+          "መብዛሕትኡ ግዜ ኣብ ዓመት ካብ ጥቅምቲ ክሳብ ጥሪ ክፉት እዩ"
+        ],
+        "who": [
+          [
+            "Bachelor degree with strong academic standing",
+            "ጠንካራ የትምህርት ውጤት ያለው የመጀመሪያ ዲግሪ",
+            "Digrii jalqabaa qabxii barnootaa cimaa qabu",
+            "ሓያል ውጽኢት ትምህርቲ ዘለዎ ቀዳማይ ዲግሪ"
+          ],
+          [
+            "Proficiency in English (IELTS, TOEFL or Duolingo)",
+            "በእንግሊዝኛ ቋንቋ ብቃት (IELTS፣ TOEFL ወይም Duolingo)",
+            "Dandeettii afaan Ingiliffaa (IELTS, TOEFL ykn Duolingo)",
+            "ብቕዓት ቋንቋ እንግሊዝኛ (IELTS፣ TOEFL ወይ Duolingo)"
+          ],
+          [
+            "Commitment to return and contribute to community development",
+            "ትምህርትን አጠናቆ ወደ ሀገር በመመለስ ለማህበረሰብ ልማት አስተዋጽኦ የማድረግ ቁርጠኝነት",
+            "Barnoota xumuruun gara biyyaatti deebi'uuf kutannoo qabaachuu",
+            "ትምህርቲ ወዲእካ ናብ ሃገርካ ንምምላስን ንማሕበረሰብ ንምግልጋልን ዘሎ ተወፋይነት"
+          ]
+        ],
+        "note": [
+          "Early submission and a compelling personal statement significantly increase selection probability.",
+          "ቀድሞ ማመልከትና ጠንካራ የፍላጎት ደብዳቤ (Statement of Purpose) የማለፍ እድልን በከፍተኛ ሁኔታ ይጨምራል።",
+          "Dafanii iyyachuu fi xalayaa kaka'umsaa cimaa qabaachuun carraa kee ni dabala.",
+          "ቀልጢፍካ ምምልካትን ሓያል ደብዳቤ ድሌትን ምድላው ናይ ምሕራይ ዕድልካ ብዓቢኡ ይውስኽ።"
+        ],
+        "url": "https://www.turkiyeburslari.gov.tr"
+      },
+      "featured": false,
+      "sort": 42,
+      "status": "archived",
+      "published": false,
+      "source_url": "",
+      "source_metadata": {},
+      "created_at": "2026-12-22T14:23:09.016Z",
+      "updated_at": "2026-12-22T14:23:09.169Z",
+      "created_by": "admin-1"
     }
   ],
   "site_content": [
@@ -8193,6 +8529,170 @@
     }
   ],
   "audit_logs": [
+    {
+      "id": "log-1797949389711-slk0",
+      "user_id": "admin-1",
+      "action": "create",
+      "entity_type": "country",
+      "entity_id": "ireland-test-1797949389691",
+      "changes": {
+        "status": "published"
+      },
+      "created_at": "2026-12-22T14:23:09.711Z"
+    },
+    {
+      "id": "log-1797949389453-d8ta",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797949389230-b3qnvf",
+      "changes": {},
+      "created_at": "2026-12-22T14:23:09.453Z"
+    },
+    {
+      "id": "log-1797949389427-tn4c",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797949389332-q7b6mt",
+      "changes": {},
+      "created_at": "2026-12-22T14:23:09.427Z"
+    },
+    {
+      "id": "log-1797949389392-gdgn",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797949389312-6e78s7",
+      "changes": {},
+      "created_at": "2026-12-22T14:23:09.392Z"
+    },
+    {
+      "id": "log-1797949389176-312h",
+      "user_id": "admin-1",
+      "action": "status_change",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949389012",
+      "changes": {
+        "newStatus": "archived"
+      },
+      "created_at": "2026-12-22T14:23:09.176Z"
+    },
+    {
+      "id": "log-1797949389144-l627",
+      "user_id": "admin-1",
+      "action": "update",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949389012",
+      "changes": {
+        "status": "published"
+      },
+      "created_at": "2026-12-22T14:23:09.144Z"
+    },
+    {
+      "id": "log-1797949389083-ve5w",
+      "user_id": "admin-1",
+      "action": "status_change",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949389012",
+      "changes": {
+        "newStatus": "published"
+      },
+      "created_at": "2026-12-22T14:23:09.083Z"
+    },
+    {
+      "id": "log-1797949389025-h2bo",
+      "user_id": "admin-1",
+      "action": "create",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949389012",
+      "changes": {
+        "status": "draft"
+      },
+      "created_at": "2026-12-22T14:23:09.025Z"
+    },
+    {
+      "id": "log-1797949079730-lbro",
+      "user_id": "admin-1",
+      "action": "create",
+      "entity_type": "country",
+      "entity_id": "ireland-test-1797949079717",
+      "changes": {
+        "status": "published"
+      },
+      "created_at": "2026-12-22T14:17:59.730Z"
+    },
+    {
+      "id": "log-1797949079463-tk82",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797949079240-z7q1r5",
+      "changes": {},
+      "created_at": "2026-12-22T14:17:59.463Z"
+    },
+    {
+      "id": "log-1797949079427-hgat",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797949079334-ctvbzf",
+      "changes": {},
+      "created_at": "2026-12-22T14:17:59.427Z"
+    },
+    {
+      "id": "log-1797949079399-a4w1",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797949079316-wm3zmf",
+      "changes": {},
+      "created_at": "2026-12-22T14:17:59.399Z"
+    },
+    {
+      "id": "log-1797949079192-wmyl",
+      "user_id": "admin-1",
+      "action": "status_change",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949079050",
+      "changes": {
+        "newStatus": "archived"
+      },
+      "created_at": "2026-12-22T14:17:59.192Z"
+    },
+    {
+      "id": "log-1797949079164-hmrj",
+      "user_id": "admin-1",
+      "action": "update",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949079050",
+      "changes": {
+        "status": "published"
+      },
+      "created_at": "2026-12-22T14:17:59.164Z"
+    },
+    {
+      "id": "log-1797949079113-6rh6",
+      "user_id": "admin-1",
+      "action": "status_change",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949079050",
+      "changes": {
+        "newStatus": "published"
+      },
+      "created_at": "2026-12-22T14:17:59.113Z"
+    },
+    {
+      "id": "log-1797949079064-8y7i",
+      "user_id": "admin-1",
+      "action": "create",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797949079050",
+      "changes": {
+        "status": "draft"
+      },
+      "created_at": "2026-12-22T14:17:59.064Z"
+    },
     {
       "id": "log-1797923503343-r525",
       "user_id": "admin-1",

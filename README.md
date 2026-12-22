@@ -156,10 +156,16 @@ SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_ANON_KEY=your-supabase-public-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 
+# Yimaru CRM's separate Supabase project (used by "Sync to CRM")
+CRM_SUPABASE_URL=https://your-crm-project-id.supabase.co
+CRM_SUPABASE_SECRET_KEY=your-crm-secret-key
+
 GEMINI_API_KEY=your-gemini-api-key
 ```
 
-Restart the server (`npm start`). The CMS will automatically connect to Supabase and show **Supabase Connected (Live)** in the admin header.
+Set the CRM values from the **Yimaru CRM Supabase project**. Use its secret key (`sb_secret_...`); the legacy `service_role` key is also supported through `CRM_SUPABASE_SERVICE_ROLE_KEY`. Keep either key server-side; never add it to a `VITE_` variable or browser code. The sync writes to that project's `crm_records` table with `collection = 'leads'`. On Render, set the URL and secret key in the service's environment settings. Restart the server (`npm start`) after configuring them.
+
+The website's own Supabase connection remains configured separately with `SUPABASE_URL` and its existing keys.
 
 ---
 

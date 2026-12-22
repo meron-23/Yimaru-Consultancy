@@ -1,18 +1,18 @@
-import https from 'https';
-
-/**
- * Configuration for Yimaru CRM Firebase integration
- */
-const CRM_CONFIG = {
-  apiKey: process.env.VITE_FIREBASE_API_KEY || process.env.CRM_FIREBASE_API_KEY || 'AIzaSyCCegjxUhxz8n-ahDmDmmMiM9mNDZTdd7Y',
-  projectId: process.env.VITE_FIREBASE_PROJECT_ID || process.env.CRM_FIREBASE_PROJECT_ID || 'yimaru-crm',
-  authEmail: process.env.CRM_SYNC_EMAIL || 'website-integration@yimaru.academy',
-  authPassword: process.env.CRM_SYNC_PASSWORD || 'YimaruIntegration2026!'
-};
-
-// In-memory cache for auth token
-let cachedToken = null;
-let tokenExpiresAt = 0;
+function getCrmConfig() {
+  const url = process.env.CRM_SUPABASE_URL?.trim();
+  const serviceKey = (
+    process.env.CRM_SUPABASE_SECRET_KEY ||
+    process.env.CRM_SUPABASE_SERVICE_ROLE_KEY ||
+    ''
+  ).trim();
+  if (!url || !serviceKey) {
+    throw new Error('CRM Supabase is not configured. Set CRM_SUPABASE_URL and a CRM Supabase secret/service-role key on the website server.');
+  }
+  if (serviceKey.startsWith('sb_publishable_')) {
+    throw new Error('The CRM Supabase key is publishable. Configure a secret key (sb_secret_...) or legacy service_role key on the website server.');
+  }
+  return { url: url.replace(/\/+$/, ''), serviceKey };
+}
 
 function formatWebsiteIntake(value) {
   const intake = String(value || '');
@@ -100,193 +100,84 @@ function normalizeCountry(raw) {
   return CRM_COUNTRIES_MAP[clean] || (raw.charAt(0).toUpperCase() + raw.slice(1));
 }
 
-/**
- * HTTPS helper with JSON promise
- */
-function httpsRequest(options, body = null) {
-  return new Promise((resolve, reject) => {
-    const req = https.request(options, (res) => {
-      let data = '';
-      res.on('data', chunk => { data += chunk; });
-      res.on('end', () => {
-        try {
-          const parsed = data ? JSON.parse(data) : {};
-          resolve({ status: res.statusCode, data: parsed, raw: data });
-        } catch {
-          resolve({ status: res.statusCode, data: {}, raw: data });
-        }
-      });
-    });
-
-    req.on('error', reject);
-    req.setTimeout(10000, () => {
-      req.destroy();
-      reject(new Error('CRM request timed out after 10s'));
-    });
-
-    if (body) {
-      req.write(typeof body === 'string' ? body : JSON.stringify(body));
-    }
-    req.end();
-  });
-}
-
-/**
- * Convert plain JS value into Firestore Document Value format
- */
-function toFirestoreValue(val) {
-  if (val === null || val === undefined) return { nullValue: null };
-  if (typeof val === 'boolean') return { booleanValue: val };
-  if (typeof val === 'number') {
-    return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-  }
-  if (typeof val === 'string') return { stringValue: val };
-  if (Array.isArray(val)) {
-    return { arrayValue: { values: val.map(toFirestoreValue) } };
-  }
-  if (typeof val === 'object') {
-    const fields = {};
-    for (const [k, v] of Object.entries(val)) {
-      fields[k] = toFirestoreValue(v);
-    }
-    return { mapValue: { fields } };
-  }
-  return { stringValue: String(val) };
-}
-
-/**
- * Convert plain JS object to Firestore Document format
- */
-function toFirestoreDoc(obj) {
-  const fields = {};
-  for (const [k, v] of Object.entries(obj)) {
-    fields[k] = toFirestoreValue(v);
-  }
-  return { fields };
-}
-
-/**
- * Authenticate with Firebase Auth and get ID Token
- */
-async function getAuthToken() {
-  const now = Date.now();
-  if (cachedToken && now < tokenExpiresAt - 60000) {
-    return cachedToken;
-  }
-
-  const payload = {
-    email: CRM_CONFIG.authEmail,
-    password: CRM_CONFIG.authPassword,
-    returnSecureToken: true
+async function crmRequest(config, path, options = {}) {
+  let response;
+  const headers = {
+    apikey: config.serviceKey,
+    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(options.headers || {})
   };
-
-  const res = await httpsRequest({
-    hostname: 'identitytoolkit.googleapis.com',
-    path: `/v1/accounts:signInWithPassword?key=${CRM_CONFIG.apiKey}`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' }
-  }, payload);
-
-  if (res.status !== 200 || !res.data.idToken) {
-    throw new Error(`Firebase auth failed (${res.status}): ${res.data?.error?.message || res.raw}`);
+  if (!config.serviceKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${config.serviceKey}`;
   }
-
-  cachedToken = res.data.idToken;
-  const expiresIn = parseInt(res.data.expiresIn || '3600', 10);
-  tokenExpiresAt = now + expiresIn * 1000;
-  return cachedToken;
-}
-
-/**
- * Compute the next Lead Code according to Yimaru CRM specification:
- * Format: L-<001>
- */
-async function getNextLeadCode(token) {
-  const prefix = 'L-';
-  let maxNum = 0;
-
   try {
-    const res = await httpsRequest({
-      hostname: 'firestore.googleapis.com',
-      path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/leads?pageSize=1000`,
-      method: 'GET',
-      headers: { 'Authorization': `Bearer ${token}` }
+    response = await fetch(`${config.url}/rest/v1/${path}`, {
+      ...options,
+      headers
     });
-
-    if (res.status === 200 && Array.isArray(res.data.documents)) {
-      res.data.documents.forEach((doc) => {
-        const code = doc.fields?.code?.stringValue || '';
-        if (code.startsWith(prefix)) {
-          const numStr = code.slice(prefix.length).replace(/[^0-9]/g, '');
-          const n = parseInt(numStr, 10);
-          if (!isNaN(n) && n > maxNum) maxNum = n;
-        }
-      });
-    }
   } catch (err) {
-    console.warn('[CRM-SYNC] Could not fetch existing lead codes, defaulting:', err.message);
+    throw new Error(`CRM Supabase request failed: ${err.message}`);
   }
 
-  return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+  const raw = await response.text();
+  let data = null;
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = raw;
+    }
+  }
+  if (!response.ok) {
+    const message = data && typeof data === 'object'
+      ? data.message || data.error || data.hint || raw
+      : raw;
+    throw new Error(`CRM Supabase error (${response.status}): ${message || response.statusText}`);
+  }
+  return data;
 }
 
-async function findCrmLeadByCode(token, leadCode) {
-  let pageToken = '';
-  do {
-    const query = new URLSearchParams({ pageSize: '1000' });
-    if (pageToken) query.set('pageToken', pageToken);
-    const response = await httpsRequest({
-      hostname: 'firestore.googleapis.com',
-      path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/leads?${query}`,
-      method: 'GET',
-      headers: { 'Authorization': `Bearer ${token}` }
+async function getCrmLeads(config) {
+  const rows = [];
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    const query = new URLSearchParams({
+      select: 'id,payload',
+      collection: 'eq.leads',
+      order: 'id.asc',
+      limit: String(pageSize),
+      offset: String(offset)
     });
-
-    if (response.status !== 200) {
-      throw new Error(`Firestore lookup failed (${response.status}): ${response.data?.error?.message || response.raw}`);
-    }
-
-    const match = (response.data.documents || []).find(document =>
-      document.fields?.code?.stringValue === leadCode
-    );
-    if (match) return match;
-    pageToken = response.data.nextPageToken || '';
-  } while (pageToken);
-
-  return null;
+    const page = await crmRequest(config, `crm_records?${query}`);
+    rows.push(...(Array.isArray(page) ? page : []));
+    if (!Array.isArray(page) || page.length < pageSize) return rows;
+  }
 }
 
-async function updateExistingCrmLead(token, document, lead) {
-  const docId = document.name.split('/').pop();
-  const crmLead = mapLeadToCrmLead(lead, document.fields?.code?.stringValue, docId);
-  const fieldsToSync = [
-    'name',
-    'phone',
-    'telegram',
-    'source',
-    'interestCountry',
-    'intake',
-    'education',
-    'goal'
-  ].filter(field => crmLead[field] !== '');
-  const query = new URLSearchParams();
-  fieldsToSync.forEach(field => query.append('updateMask.fieldPaths', field));
+function nextLeadCode(rows) {
+  const max = rows.reduce((highest, row) => {
+    const match = /^L-(\d+)$/.exec(row.payload?.code || '');
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, 0);
+  return `L-${String(max + 1).padStart(3, '0')}`;
+}
 
-  const response = await httpsRequest({
-    hostname: 'firestore.googleapis.com',
-    path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/leads/${encodeURIComponent(docId)}?${query}`,
-    method: 'PATCH',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    }
-  }, toFirestoreDoc(crmLead));
+function getSyncedFields(lead, caseId, recordId) {
+  const mapped = mapLeadToCrmLead(lead, caseId, recordId);
+  return Object.fromEntries(
+    ['name', 'phone', 'telegram', 'source', 'interestCountry', 'intake', 'education', 'goal']
+      .filter(field => mapped[field] !== '')
+      .map(field => [field, mapped[field]])
+  );
+}
 
-  if (response.status !== 200) {
-    throw new Error(`Firestore update failed (${response.status}): ${response.data?.error?.message || response.raw}`);
-  }
-
-  return crmLead;
+async function saveCrmLead(config, record) {
+  const query = new URLSearchParams({ on_conflict: 'collection,id' });
+  return crmRequest(config, `crm_records?${query}`, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify(record)
+  });
 }
 
 /**
@@ -456,7 +347,7 @@ export function mapLeadToCrmStudent(lead, caseId) {
 }
 
 /**
- * Main Sync Function: Synchronizes a single website lead directly to Yimaru CRM (Firestore `leads` collection)
+ * Synchronizes a website lead to the Yimaru CRM Supabase `crm_records` table.
  */
 export async function syncLeadToYimaruCrm(lead, { existingCaseId = '' } = {}) {
   try {
@@ -482,58 +373,55 @@ export async function syncLeadToYimaruCrm(lead, { existingCaseId = '' } = {}) {
       };
     }
 
-    // 1. Authenticate with Firebase
-    const token = await getAuthToken();
+    const config = getCrmConfig();
+    const rows = await getCrmLeads(config);
+    const stableId = `web-${lead.id}`;
+    const existing = (existingCaseId
+      ? rows.find(row => row.payload?.code === existingCaseId)
+      : null) || rows.find(row => row.id === stableId);
 
-    if (existingCaseId) {
-      const existingDocument = await findCrmLeadByCode(token, existingCaseId);
-      if (existingDocument) {
-        const updatedLead = await updateExistingCrmLead(token, existingDocument, lead);
-        console.log(`[CRM-SYNC] Updated existing Yimaru CRM lead: ${existingCaseId} (${updatedLead.name})`);
-        return {
-          success: true,
-          caseId: existingCaseId,
-          leadId: existingDocument.name.split('/').pop(),
-          lead: updatedLead,
-          reused: true,
-          updated: true
-        };
-      }
-      console.warn(`[CRM-SYNC] Stored CRM lead link ${existingCaseId} was not found; creating a new CRM lead.`);
-    }
-
-    // 2. Generate next Lead Code (e.g. L-005) and 7-char Firestore document ID
-    const leadCode = await getNextLeadCode(token);
-    const docId = (Math.random().toString(36) + '0000000').substring(2, 9);
-
-    // 3. Map lead to CRM Leads schema
-    const crmLeadData = mapLeadToCrmLead(lead, leadCode, docId);
-    const firestorePayload = toFirestoreDoc(crmLeadData);
-
-    // 4. Save into Firestore `leads` collection
-    const writeRes = await httpsRequest({
-      hostname: 'firestore.googleapis.com',
-      path: `/v1/projects/${CRM_CONFIG.projectId}/databases/(default)/documents/leads?documentId=${docId}`,
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
-    }, firestorePayload);
-
-    if (writeRes.status !== 200) {
-      console.error('[CRM-SYNC] Firestore write error:', writeRes.status, writeRes.data);
+    if (existing) {
+      const currentPayload = existing.payload && typeof existing.payload === 'object' && !Array.isArray(existing.payload)
+        ? existing.payload
+        : {};
+      const syncedFields = getSyncedFields(lead, currentPayload.code || existingCaseId, existing.id);
+      const crmLead = {
+        ...currentPayload,
+        ...syncedFields,
+        id: existing.id,
+        code: currentPayload.code || existingCaseId,
+        updatedAt: new Date().toISOString()
+      };
+      await saveCrmLead(config, {
+        collection: 'leads',
+        id: existing.id,
+        payload: crmLead,
+        updated_at: crmLead.updatedAt
+      });
       return {
-        success: false,
-        error: `Firestore error (${writeRes.status}): ${writeRes.data?.error?.message || writeRes.raw}`
+        success: true,
+        caseId: crmLead.code,
+        leadId: existing.id,
+        lead: crmLead,
+        reused: true,
+        updated: true
       };
     }
+
+    const leadCode = nextLeadCode(rows);
+    const crmLeadData = mapLeadToCrmLead(lead, leadCode, stableId);
+    await saveCrmLead(config, {
+      collection: 'leads',
+      id: stableId,
+      payload: crmLeadData,
+      updated_at: crmLeadData.updatedAt
+    });
 
     console.log(`[CRM-SYNC] Successfully added website lead to Yimaru CRM leads: ${leadCode} (${crmLeadData.name})`);
     return {
       success: true,
       caseId: leadCode,
-      leadId: docId,
+      leadId: stableId,
       lead: crmLeadData
     };
   } catch (err) {

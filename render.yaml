@@ -16,6 +16,10 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      - key: CRM_SUPABASE_URL
+        sync: false
+      - key: CRM_SUPABASE_SECRET_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: ADMIN_EMAIL
