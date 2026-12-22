@@ -1328,9 +1328,18 @@ window.viewUnsyncedLeads = function() {
   switchTab('leads');
 };
 
+function leadMatchesSearch(lead, query) {
+  if (/^\d{2}$/.test(query)) {
+    return String(lead.phone || '').replace(/\D/g, '').endsWith(query);
+  }
+  return (lead.name && lead.name.toLowerCase().includes(query)) ||
+         (lead.phone && lead.phone.toLowerCase().includes(query)) ||
+         (lead.email && lead.email.toLowerCase().includes(query));
+}
+
 function renderLeadsTable() {
   const tbody = document.getElementById('leads-table-body');
-  const q = (document.getElementById('leads-search').value || '').toLowerCase();
+  const q = (document.getElementById('leads-search').value || '').trim().toLowerCase();
   const crmFilter = document.getElementById('leads-filter-crm')?.value || 'all';
   const showDuplicates = document.getElementById('leads-show-duplicates').checked;
 
@@ -1355,9 +1364,7 @@ function renderLeadsTable() {
     if (crmFilter === 'unsynced' && l.crm_case_id) return false;
     if (crmFilter === 'synced' && !l.crm_case_id) return false;
     if (q) {
-      return (l.name && l.name.toLowerCase().includes(q)) ||
-             (l.phone && l.phone.toLowerCase().includes(q)) ||
-             (l.email && l.email.toLowerCase().includes(q));
+      return leadMatchesSearch(l, q);
     }
     return true;
   });
