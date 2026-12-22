@@ -121,6 +121,6 @@ VALUES ('stops', '[{"when":["Day 1","1ኛ ቀን","Guyyaa 1","መዓልቲ 1"],"
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 
 INSERT INTO public.site_content (key, value)
-VALUES ('settings', '{"phone":"+251946396655","phone_display":"+251 94 639 6655","email":"yimaruacademy@gmail.com","whatsapp":"https://wa.me/251946396655","telegram":"https://t.me/+251946396655","map":"https://maps.google.com/?q=Town+Square+Mall+Addis+Ababa"}'::jsonb)
+VALUES ('settings', '{"phone":"+251953881111","phone_display":"+251953881111","email":"yimaruacademy@gmail.com","whatsapp":"https://wa.me/251953881111","telegram":"https://t.me/+251953881111","map":"https://maps.google.com/?q=Town+Square+Mall+Addis+Ababa"}'::jsonb)
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 

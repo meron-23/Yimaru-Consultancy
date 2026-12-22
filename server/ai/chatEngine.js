@@ -4,9 +4,9 @@ import { KNOWLEDGE as BUNDLED_KNOWLEDGE } from './knowledge.js';
 import { db } from '../db/index.js';
 
 const CONTACT = {
-  tg: "https://t.me/+251946396655",
-  wa: "https://wa.me/251946396655",
-  phone: "+251946396655",
+  tg: "https://t.me/+251953881111",
+  wa: "https://wa.me/251953881111",
+  phone: "+251953881111",
   email: "yimaruacademy@gmail.com"
 };
 

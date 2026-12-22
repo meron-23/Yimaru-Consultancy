@@ -3774,6 +3774,99 @@
       "created_at": "2026-12-21T12:40:01.151Z",
       "updated_at": "2026-12-21T12:40:01.151Z",
       "created_by": "admin-1"
+    },
+    {
+      "id": "ireland-test-1797923503330",
+      "data": {
+        "id": "ireland-test-1797923503330",
+        "f": "ie",
+        "reg": "eu",
+        "code": "IRE",
+        "name": [
+          "Ireland",
+          "Ireland (በአማርኛ)",
+          "Ireland (Afaan Oromoo)",
+          "Ireland (ትግርኛ)"
+        ],
+        "tag": [
+          "High quality education and vibrant international community in Ireland",
+          "በIreland ጥራት ያለው ትምህርት እና ተመጣጣኝ ወጪ",
+          "Barnoota qulqullina qabu fi baasii madaalawaa Ireland keessatti",
+          "ጽሬት ዘለዎ ትምህርትን ምቹእ መነባብሮን ኣብ Ireland"
+        ],
+        "tu": "€9",
+        "li": "expenses: €800–1",
+        "en": "6",
+        "wk": [
+          "Up to 20 hours a week during study",
+          "በትምህርት ወቅት በሳምንት እስከ 20 ሰዓት",
+          "Yeroo barnootaa torbanitti hanga sa'a 20",
+          "ኣብ ግዜ ትምህርቲ ኣብ ሰሙን ክሳብ 20 ሰዓት"
+        ],
+        "desc": [
+          "Ireland offers accredited universities and attractive post-study opportunities for Ethiopian students.",
+          "Ireland ለኢትዮጵያውያን ተማሪዎች እውቅና ያላቸው ዩኒቨርሲቲዎችን እና ከምረቃ በኋላ የስራ እድሎችን ይሰጣል።",
+          "Ireland barattoota Itoophiyaaf yuunivarsiitiiwwan beekamoo fi carraa hojii eebba boodaa kenna.",
+          "Ireland ንተማሃሮ ኢትዮጵያ ፍሉጣት ዩኒቨርሲቲታትን ድሕሪ ምምራቕ ናይ ስራሕ ዕድላትን ይህብ።"
+        ],
+        "facts": {
+          "tu": "€9,000–25,000/yr depending on institution and program.",
+          "li": "€800–1,200/mo.",
+          "in": "September · February",
+          "pr": "4–8 weeks",
+          "la": "English & National Language"
+        },
+        "fields": [
+          "Engineering",
+          "Computer Science & IT",
+          "Business & Management",
+          "Health Sciences"
+        ],
+        "unis": [
+          "National University",
+          "Technical University",
+          "State University"
+        ],
+        "visa": "National Student Visa (Type D)",
+        "steps": [
+          "Get admission letter from an accredited university",
+          "Prepare financial evidence and proof of accommodation",
+          "Authenticate educational certificates at Ministry of Foreign Affairs",
+          "Submit student visa application to the Embassy"
+        ],
+        "work": [
+          "Students are permitted to work part-time during the semester and full-time in vacations.",
+          "ተማሪዎች በትምህርት ጊዜ በትርፍ ሰዓት፣ በእረፍት ወቅት ደግሞ በሙሉ ጊዜ እንዲሰሩ ይፈቀድላቸዋል።",
+          "Barattoonni yeroo barnootaa yeroo gartokkee, yeroo boqonnaa ammoo yeroo guutuu akka hojjetan ni hayyamama.",
+          "ተማሃሮ ኣብ ግዜ ትምህርቲ ናይ ትርፊ ግዜ፣ ኣብ ዕረፍቲ ድማ ምሉእ ግዜ ክሰርሑ ፍቑድ እዩ።"
+        ],
+        "sch": [],
+        "tips": [
+          [
+            "Submit applications early to secure student housing and visa interview dates.",
+            "የተማሪዎች መኖሪያ እና የቪዛ ቀጠሮ ለማግኘት ማመልከቻዎችን ቀድመው ያስገቡ።",
+            "Mana jireenyaa barattootaa fi beellama viizaa argachuuf daftee iyyadhu.",
+            "መንበሪ ተማሃሮን ቆጸራ ቪዛን ንምርካብ ምምልካትካ ቀልጢፍካ ኣቕርብ።"
+          ]
+        ],
+        "min": {
+          "ielts": 6,
+          "budget": 8000
+        },
+        "geo": [
+          20,
+          50
+        ]
+      },
+      "featured": false,
+      "sort": 40,
+      "status": "published",
+      "published": true,
+      "source_url": "",
+      "source_metadata": {},
+      "created_at": "2026-12-22T07:11:43.332Z",
+      "updated_at": "2026-12-22T07:11:43.332Z",
+      "created_by": "admin-1"
     }
   ],
   "scholarships": [
@@ -6648,6 +6741,81 @@
       "created_at": "2026-12-21T12:40:00.468Z",
       "updated_at": "2026-12-21T12:40:00.581Z",
       "created_by": "admin-1"
+    },
+    {
+      "id": "test-turkiye-scholarship-1797923502556",
+      "data": {
+        "id": "test-turkiye-scholarship-1797923502556",
+        "name": "Scholarships 2026 / 2027",
+        "fl": [
+          "eu"
+        ],
+        "code": "MULTI",
+        "lv": [
+          "ma",
+          "phd"
+        ],
+        "cov": "full",
+        "mo": [
+          10,
+          11,
+          12,
+          1
+        ],
+        "inc": [
+          "tuition",
+          "stipend",
+          "housing"
+        ],
+        "covers": [
+          "Updated 100% Tuition Waiver and Living Allowance",
+          "የትምህርት ክፍያ ሽፋን እና ወርሃዊ የኑሮ አበል",
+          "Kaffaltii barnootaa fi qarshii jireenyaa ji'aa",
+          "ናይ ትምህርቲ ክፍሊት ሽፍንን ወርሓዊ ናይ መነባብሮ ኣበልን"
+        ],
+        "win": [
+          "Usually open October to January annually",
+          "ብዙውን ጊዜ በየዓመቱ ከጥቅምት እስከ ጥር ክፍት ነው",
+          "Yeroo baay'ee waggaatti Onkololeessa hanga Amajjii banaadha",
+          "መብዛሕትኡ ግዜ ኣብ ዓመት ካብ ጥቅምቲ ክሳብ ጥሪ ክፉት እዩ"
+        ],
+        "who": [
+          [
+            "Bachelor degree with strong academic standing",
+            "ጠንካራ የትምህርት ውጤት ያለው የመጀመሪያ ዲግሪ",
+            "Digrii jalqabaa qabxii barnootaa cimaa qabu",
+            "ሓያል ውጽኢት ትምህርቲ ዘለዎ ቀዳማይ ዲግሪ"
+          ],
+          [
+            "Proficiency in English (IELTS, TOEFL or Duolingo)",
+            "በእንግሊዝኛ ቋንቋ ብቃት (IELTS፣ TOEFL ወይም Duolingo)",
+            "Dandeettii afaan Ingiliffaa (IELTS, TOEFL ykn Duolingo)",
+            "ብቕዓት ቋንቋ እንግሊዝኛ (IELTS፣ TOEFL ወይ Duolingo)"
+          ],
+          [
+            "Commitment to return and contribute to community development",
+            "ትምህርትን አጠናቆ ወደ ሀገር በመመለስ ለማህበረሰብ ልማት አስተዋጽኦ የማድረግ ቁርጠኝነት",
+            "Barnoota xumuruun gara biyyaatti deebi'uuf kutannoo qabaachuu",
+            "ትምህርቲ ወዲእካ ናብ ሃገርካ ንምምላስን ንማሕበረሰብ ንምግልጋልን ዘሎ ተወፋይነት"
+          ]
+        ],
+        "note": [
+          "Early submission and a compelling personal statement significantly increase selection probability.",
+          "ቀድሞ ማመልከትና ጠንካራ የፍላጎት ደብዳቤ (Statement of Purpose) የማለፍ እድልን በከፍተኛ ሁኔታ ይጨምራል።",
+          "Dafanii iyyachuu fi xalayaa kaka'umsaa cimaa qabaachuun carraa kee ni dabala.",
+          "ቀልጢፍካ ምምልካትን ሓያል ደብዳቤ ድሌትን ምድላው ናይ ምሕራይ ዕድልካ ብዓቢኡ ይውስኽ።"
+        ],
+        "url": "https://www.turkiyeburslari.gov.tr"
+      },
+      "featured": false,
+      "sort": 40,
+      "status": "archived",
+      "published": false,
+      "source_url": "",
+      "source_metadata": {},
+      "created_at": "2026-12-22T07:11:42.566Z",
+      "updated_at": "2026-12-22T07:11:42.696Z",
+      "created_by": "admin-1"
     }
   ],
   "site_content": [
@@ -6976,11 +7144,11 @@
     {
       "key": "settings",
       "value": {
-        "phone": "+251946396655",
-        "phone_display": "+251 94 639 6655",
+        "phone": "+251953881111",
+        "phone_display": "+251953881111",
         "email": "yimaruacademy@gmail.com",
-        "whatsapp": "https://wa.me/251946396655",
-        "telegram": "https://t.me/+251946396655",
+        "whatsapp": "https://wa.me/251953881111",
+        "telegram": "https://t.me/+251953881111",
         "map": "https://maps.google.com/?q=Town+Square+Mall+Addis+Ababa"
       }
     }
@@ -8025,6 +8193,88 @@
     }
   ],
   "audit_logs": [
+    {
+      "id": "log-1797923503343-r525",
+      "user_id": "admin-1",
+      "action": "create",
+      "entity_type": "country",
+      "entity_id": "ireland-test-1797923503330",
+      "changes": {
+        "status": "published"
+      },
+      "created_at": "2026-12-22T07:11:43.343Z"
+    },
+    {
+      "id": "log-1797923502962-ez67",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797923502752-54nw9d",
+      "changes": {},
+      "created_at": "2026-12-22T07:11:42.962Z"
+    },
+    {
+      "id": "log-1797923502934-wvlk",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797923502840-7gycna",
+      "changes": {},
+      "created_at": "2026-12-22T07:11:42.934Z"
+    },
+    {
+      "id": "log-1797923502905-adld",
+      "user_id": "admin-1",
+      "action": "delete",
+      "entity_type": "lead",
+      "entity_id": "lead-1797923502824-ls89br",
+      "changes": {},
+      "created_at": "2026-12-22T07:11:42.906Z"
+    },
+    {
+      "id": "log-1797923502703-9tf4",
+      "user_id": "admin-1",
+      "action": "status_change",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797923502556",
+      "changes": {
+        "newStatus": "archived"
+      },
+      "created_at": "2026-12-22T07:11:42.703Z"
+    },
+    {
+      "id": "log-1797923502678-s9gb",
+      "user_id": "admin-1",
+      "action": "update",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797923502556",
+      "changes": {
+        "status": "published"
+      },
+      "created_at": "2026-12-22T07:11:42.678Z"
+    },
+    {
+      "id": "log-1797923502626-l5jc",
+      "user_id": "admin-1",
+      "action": "status_change",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797923502556",
+      "changes": {
+        "newStatus": "published"
+      },
+      "created_at": "2026-12-22T07:11:42.626Z"
+    },
+    {
+      "id": "log-1797923502582-rh8j",
+      "user_id": "admin-1",
+      "action": "create",
+      "entity_type": "scholarship",
+      "entity_id": "test-turkiye-scholarship-1797923502556",
+      "changes": {
+        "status": "draft"
+      },
+      "created_at": "2026-12-22T07:11:42.582Z"
+    },
     {
       "id": "log-1797856801166-mv5d",
       "user_id": "admin-1",
@@ -9656,7 +9906,7 @@
       "session": "s3imc0mzcf1mx7vpb9d",
       "lang": "am",
       "question": "ምን ማድረግ ይጠብቅብኛል",
-      "answer": "ለማስተርስ ትምህርትዎ (Computer Science/Data Science) ማመልከት እንዲጀምሩ የሚከተሉትን ማድረግ ይጠብቅብዎታል፦\n\n- ሰነዶችዎን ማዘጋጀት፡ የዲግሪ ሰርቲፊኬት፣ ኦፊሻል ትራንስክሪፕት፣ ሲቪ (CV)፣ የውሳኔ ሃሳብ ሐተታዎች (Recommendation letters) እና የስራ ልምድ ማረጋገጫ ማዘጋጀት።\n- የእንግሊዝኛ ፈተና፡ እንደ ሀገሩ ፍላጎት IELTS 5.5 እስከ 6.0 ወይም ተመጣጣኝ ውጤት ማምጣት (አንዳንዴ በእንግሊዝኛ መማርዎን የሚያሳይ ደብዳቤም ይረዳል)።\n- ስኮላርሺፕ ወይም የገንዘብ ዝግጅት፡ ሙሉ ስኮላርሺፕ (እንደ ICCR ህንድ-አፍሪካ ወይም ቻይና ስኮላርሺፕ ያሉ) ለማግኘት ማመልከት።\n- ፓስፖርት ማውጣት፡ እስካሁን ከሌለዎት ትክክለኛ ፓስፖርት ማዘጋጀት።\n\nዝርዝር ሁኔታዎችን እና ቀጣይ እርምጃዎችን ከማማካሪዎቻችን ጋር በነጻ ለመወያየት በቴሌግራም (https://t.me/+251946396655)፣ በዋትስአፕ (https://wa.me/251946396655) ወይም በስልክ ቁጥር +251946396655 ያነጋግሩን።",
+      "answer": "ለማስተርስ ትምህርትዎ (Computer Science/Data Science) ማመልከት እንዲጀምሩ የሚከተሉትን ማድረግ ይጠብቅብዎታል፦\n\n- ሰነዶችዎን ማዘጋጀት፡ የዲግሪ ሰርቲፊኬት፣ ኦፊሻል ትራንስክሪፕት፣ ሲቪ (CV)፣ የውሳኔ ሃሳብ ሐተታዎች (Recommendation letters) እና የስራ ልምድ ማረጋገጫ ማዘጋጀት።\n- የእንግሊዝኛ ፈተና፡ እንደ ሀገሩ ፍላጎት IELTS 5.5 እስከ 6.0 ወይም ተመጣጣኝ ውጤት ማምጣት (አንዳንዴ በእንግሊዝኛ መማርዎን የሚያሳይ ደብዳቤም ይረዳል)።\n- ስኮላርሺፕ ወይም የገንዘብ ዝግጅት፡ ሙሉ ስኮላርሺፕ (እንደ ICCR ህንድ-አፍሪካ ወይም ቻይና ስኮላርሺፕ ያሉ) ለማግኘት ማመልከት።\n- ፓስፖርት ማውጣት፡ እስካሁን ከሌለዎት ትክክለኛ ፓስፖርት ማዘጋጀት።\n\nዝርዝር ሁኔታዎችን እና ቀጣይ እርምጃዎችን ከማማካሪዎቻችን ጋር በነጻ ለመወያየት በቴሌግራም (https://t.me/+251953881111)፣ በዋትስአፕ (https://wa.me/251953881111) ወይም በስልክ ቁጥር +251953881111 ያነጋግሩን።",
       "model": "gemini-3.5-flash-lite",
       "status": "ok",
       "handoff": false,
@@ -9672,7 +9922,7 @@
       "session": "so78y8bjubzmwudce1q",
       "lang": "en",
       "question": "Which scholarships can I apply for?",
-      "answer": "To tell you which scholarships fit you best, a Yimaru advisor will need to look at your grades, your degree level, and your study plans. \n\nHere are some of the main fully funded scholarships Ethiopian students apply for:\n- Mastercard Foundation Scholars Program\n- Stipendium Hungaricum\n- Chinese Government Scholarship (CSC)\n- Türkiye Scholarships (Türkiye Bursları)\n- Chevening Scholarship\n- DAAD Development-Related Postgraduate Courses (EPOS)\n- Global Korea Scholarship (GKS)\n- Erasmus Mundus Joint Masters\n- Fulbright Foreign Student Program\n- ICCR India-Africa Maitri Scholarship\n- France Excellence Eiffel Scholarship\n- Russian Government Scholarship\n- Italy regional study grant (DSU)\n\nRules and deadlines change, so you should confirm the latest details with an official website or an advisor. \n\nYour first consultation at Yimaru is completely free! You can talk to an advisor on Telegram (https://t.me/+251946396655), WhatsApp (https://wa.me/251946396655), by phone at +251946396655, or visit our office at Town Square Mall in Addis Ababa to find out which scholarships you have a real chance of winning.",
+      "answer": "To tell you which scholarships fit you best, a Yimaru advisor will need to look at your grades, your degree level, and your study plans. \n\nHere are some of the main fully funded scholarships Ethiopian students apply for:\n- Mastercard Foundation Scholars Program\n- Stipendium Hungaricum\n- Chinese Government Scholarship (CSC)\n- Türkiye Scholarships (Türkiye Bursları)\n- Chevening Scholarship\n- DAAD Development-Related Postgraduate Courses (EPOS)\n- Global Korea Scholarship (GKS)\n- Erasmus Mundus Joint Masters\n- Fulbright Foreign Student Program\n- ICCR India-Africa Maitri Scholarship\n- France Excellence Eiffel Scholarship\n- Russian Government Scholarship\n- Italy regional study grant (DSU)\n\nRules and deadlines change, so you should confirm the latest details with an official website or an advisor. \n\nYour first consultation at Yimaru is completely free! You can talk to an advisor on Telegram (https://t.me/+251953881111), WhatsApp (https://wa.me/251953881111), by phone at +251953881111, or visit our office at Town Square Mall in Addis Ababa to find out which scholarships you have a real chance of winning.",
       "model": "gemini-3.5-flash-lite",
       "status": "ok",
       "handoff": true,
@@ -9688,7 +9938,7 @@
       "session": "so78y8bjubzmwudce1q",
       "lang": "en",
       "question": "try again",
-      "answer": "Yes, you can study abroad right after Grade 12. Many universities and scholarship programs accept students directly from Grade 12 if you have your certificate and national exam result.\n\nHere are a few important things to keep in mind:\n- You will need to authenticate your Grade 12 certificate at the Ministry of Education and the Ministry of Foreign Affairs.\n- Some countries or programs may ask for an English test like IELTS or Duolingo.\n- Fully funded scholarships like Türkiye Scholarships, Stipendium Hungaricum, and ICCR also accept students starting their bachelor's degree.\n\nEvery country and scholarship has its own rules, and fees or deadlines change. To get a personal review of your grades and documents, you can talk to a Yimaru advisor for free. You can reach us on Telegram (https://t.me/+251946396655), WhatsApp (https://wa.me/251946396655), or by phone at +251946396655.",
+      "answer": "Yes, you can study abroad right after Grade 12. Many universities and scholarship programs accept students directly from Grade 12 if you have your certificate and national exam result.\n\nHere are a few important things to keep in mind:\n- You will need to authenticate your Grade 12 certificate at the Ministry of Education and the Ministry of Foreign Affairs.\n- Some countries or programs may ask for an English test like IELTS or Duolingo.\n- Fully funded scholarships like Türkiye Scholarships, Stipendium Hungaricum, and ICCR also accept students starting their bachelor's degree.\n\nEvery country and scholarship has its own rules, and fees or deadlines change. To get a personal review of your grades and documents, you can talk to a Yimaru advisor for free. You can reach us on Telegram (https://t.me/+251953881111), WhatsApp (https://wa.me/251953881111), or by phone at +251953881111.",
       "model": "gemini-3.5-flash-lite",
       "status": "ok",
       "handoff": true,
@@ -9752,7 +10002,7 @@
       "session": "test-graceful-fallback",
       "lang": "am",
       "question": "ስለ ካናዳ ትምህርት ንገሩኝ",
-      "answer": "ሰላም! ረዳታችን በቅርቡ ይዘጋጃል። እባክዎ በቴሌግራም (https://t.me/+251946396655) አማካሪ ያነጋግሩ።",
+      "answer": "ሰላም! ረዳታችን በቅርቡ ይዘጋጃል። እባክዎ በቴሌግራም (https://t.me/+251953881111) አማካሪ ያነጋግሩ።",
       "model": "gemini-flash-latest",
       "status": "offline",
       "handoff": true,
@@ -9832,7 +10082,7 @@
       "session": "so78y8bjubzmwudce1q",
       "lang": "en",
       "question": "Can I study abroad right after Grade 12?",
-      "answer": "Hi! Our AI assistant is currently being updated. Please connect with an advisor on Telegram (https://t.me/+251946396655) or WhatsApp (https://wa.me/251946396655).",
+      "answer": "Hi! Our AI assistant is currently being updated. Please connect with an advisor on Telegram (https://t.me/+251953881111) or WhatsApp (https://wa.me/251953881111).",
       "model": "gemini-flash-latest",
       "status": "offline",
       "handoff": true,
@@ -9848,7 +10098,7 @@
       "session": "verify-sess-1",
       "lang": "am",
       "question": "ስለ ጀርመን ቪዛ ንገሩኝ",
-      "answer": "ሰላም! ረዳታችን በቅርቡ ይዘጋጃል። እባክዎ በቴሌግራም (https://t.me/+251946396655) አማካሪ ያነጋግሩ።",
+      "answer": "ሰላም! ረዳታችን በቅርቡ ይዘጋጃል። እባክዎ በቴሌግራም (https://t.me/+251953881111) አማካሪ ያነጋግሩ።",
       "model": "gemini-flash-latest",
       "status": "offline",
       "handoff": true,
@@ -9865,7 +10115,7 @@
       "session": "test-session",
       "lang": "en",
       "question": "Hi, which countries have low tuition?",
-      "answer": "Hi! Our AI assistant is currently being updated. Please connect with an advisor on Telegram (https://t.me/+251946396655) or WhatsApp (https://wa.me/251946396655).",
+      "answer": "Hi! Our AI assistant is currently being updated. Please connect with an advisor on Telegram (https://t.me/+251953881111) or WhatsApp (https://wa.me/251953881111).",
       "model": "gemini-flash-latest",
       "status": "offline",
       "handoff": true,

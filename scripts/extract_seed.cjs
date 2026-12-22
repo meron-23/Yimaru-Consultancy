@@ -144,11 +144,11 @@ const output = {
     {
       key: 'settings',
       value: {
-        phone: C.phone || '+251946396655',
-        phone_display: '+251 94 639 6655',
+        phone: C.phone || '+251953881111',
+        phone_display: '+251953881111',
         email: C.email || 'yimaruacademy@gmail.com',
-        whatsapp: C.wa || 'https://wa.me/251946396655',
-        telegram: C.tg || 'https://t.me/+251946396655',
+        whatsapp: C.wa || 'https://wa.me/251953881111',
+        telegram: C.tg || 'https://t.me/+251953881111',
         map: 'https://maps.google.com/?q=Town+Square+Mall+Addis+Ababa'
       }
     }
