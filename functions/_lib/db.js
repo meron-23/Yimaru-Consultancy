@@ -304,15 +304,7 @@ export const db = {
     if (outcome?.duplicate) return { duplicate: true };
     if (!outcome?.lead_id) throw new Error('Lead submission did not return a lead ID.');
     lead.id = outcome.lead_id;
-    const saved = lead;
-
-    try {
-      await this.syncLeadToCrm(env, saved.id);
-    } catch (err) {
-      console.warn('[CRM-SYNC] Automatic sync failed:', err.message);
-    }
-
-    return saved;
+    return lead;
   },
 
   async updateLeadCrmCase(env, leadId, caseId) {

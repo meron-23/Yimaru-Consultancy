@@ -643,12 +643,6 @@ export const db = {
     store.leads.unshift(lead);
     saveLocalStore(store);
 
-    try {
-      await this.syncLeadToCrm(lead.id);
-    } catch (crmErr) {
-      console.warn('[CRM-SYNC] Automatic sync failed:', crmErr.message);
-    }
-
     return lead;
   },
 

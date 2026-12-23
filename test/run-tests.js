@@ -333,14 +333,30 @@ async function runAllTests() {
       });
       const foundLead = leadsList.data.find(l => l.email === mockLead.email);
       assert(Boolean(foundLead), 'Submitted lead is recorded and visible to content managers in admin dashboard');
+      assert(!foundLead.crm_case_id, 'New lead is not synchronized to CRM automatically');
+
+      const syncRes = await request(`/api/leads/${leadRes.data.leadId}/sync-crm`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      assert(
+        syncRes.status === 200 && syncRes.data.caseId && !syncRes.data.updated,
+        'Authenticated manual sync creates the CRM lead'
+      );
+
+      const syncedLeadsList = await request('/api/leads', {
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      const syncedLead = syncedLeadsList.data.find(l => l.email === mockLead.email);
+      assert(syncedLead.crm_case_id === syncRes.data.caseId, 'Manual CRM sync stores the linked CRM lead ID');
 
       const resyncRes = await request(`/api/leads/${leadRes.data.leadId}/sync-crm`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${adminToken}` }
       });
       assert(
-        resyncRes.status === 200 && resyncRes.data.updated && resyncRes.data.caseId === foundLead.crm_case_id,
-        'Resync updates an already linked CRM lead instead of stopping at its stored link'
+        resyncRes.status === 200 && resyncRes.data.updated && resyncRes.data.caseId === syncedLead.crm_case_id,
+        'Resync updates an already linked CRM lead instead of creating another'
       );
 
       const repeatRes = await request('/api/leads', {
