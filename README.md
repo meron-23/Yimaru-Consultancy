@@ -145,6 +145,12 @@ supabase/seed.sql
 ```
 This inserts the 15 starter study destinations (USA, Canada, Germany, UK, etc.) and 13 scholarships (DAAD, Chevening, Turkiye Burslari, etc.) as live published records.
 
+To prevent repeat student-check submissions, also run:
+```text
+supabase/migrations/20261223000000_prevent_duplicate_lead_submissions.sql
+```
+This adds a server-only RPC that atomically rejects an existing email or normalized phone number and returns HTTP 409 to the website form.
+
 ### Step 4: Configure Environment Variables
 Create a `.env` file in the project root (copied from `.env.example`):
 ```env

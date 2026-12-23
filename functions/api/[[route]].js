@@ -88,6 +88,12 @@ export async function onRequest(context) {
         return jsonResponse(request, { error: 'Phone or email is required' }, 400);
       }
       const lead = await db.saveLead(env, leadData);
+      if (lead.duplicate) {
+        return jsonResponse(request, {
+          code: 'DUPLICATE_LEAD',
+          error: 'You already filled this form.'
+        }, 409);
+      }
       return jsonResponse(request, { success: true, leadId: lead.id }, 201);
     }
 

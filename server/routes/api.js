@@ -94,6 +94,12 @@ router.post('/leads', async (req, res) => {
     }
 
     const lead = await db.saveLead(leadData);
+    if (lead.duplicate) {
+      return res.status(409).json({
+        code: 'DUPLICATE_LEAD',
+        error: 'You already filled this form.'
+      });
+    }
     res.status(201).json({ success: true, leadId: lead.id });
   } catch (err) {
     res.status(500).json({ error: 'Failed to save lead: ' + err.message });

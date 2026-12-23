@@ -6,7 +6,10 @@ const asUuidOrNull = (val) => (val && UUID_RE.test(String(val)) ? String(val) : 
 
 function leadContactKeys(lead) {
   const email = String(lead.email || '').trim().toLowerCase();
-  const phone = String(lead.phone || '').replace(/\D/g, '');
+  let phone = String(lead.phone || '').replace(/\D/g, '');
+  if (phone.startsWith('00')) phone = phone.slice(2);
+  if (phone.startsWith('0')) phone = '251' + phone.slice(1);
+  else if (phone.length === 9) phone = '251' + phone;
   return [
     ...(email ? [`email:${email}`] : []),
     ...(phone ? [`phone:${phone}`] : [])
@@ -294,22 +297,19 @@ export const db = {
       updated_at: now
     };
 
-    const previousLeads = await this.getLeads(env).catch(() => []);
-    const isRepeatSubmission = previousLeads.some(existing => leadsShareContact(existing, lead));
-
-    const inserted = await sbRequest(env, 'leads', {
+    const outcome = await sbRequest(env, 'rpc/submit_website_lead', {
       method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: lead
+      body: { p_lead: lead }
     });
-    const saved = inserted?.[0] || lead;
+    if (outcome?.duplicate) return { duplicate: true };
+    if (!outcome?.lead_id) throw new Error('Lead submission did not return a lead ID.');
+    lead.id = outcome.lead_id;
+    const saved = lead;
 
-    if (!isRepeatSubmission) {
-      try {
-        await this.syncLeadToCrm(env, saved.id);
-      } catch (err) {
-        console.warn('[CRM-SYNC] Automatic sync failed:', err.message);
-      }
+    try {
+      await this.syncLeadToCrm(env, saved.id);
+    } catch (err) {
+      console.warn('[CRM-SYNC] Automatic sync failed:', err.message);
     }
 
     return saved;

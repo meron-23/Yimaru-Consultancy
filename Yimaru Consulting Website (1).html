@@ -2557,7 +2557,7 @@ function assess(c,d){
  r.lvl=r.a[0]==="n"||r.b[0]==="n"?"n":(r.a[0]==="g"&&r.e[0]==="g"&&r.b[0]==="g"?"g":"w");r.sch=sch;return r;
 }
 const txt=x=>fill(tr(x[1]),x[2]||{});
-let LEAD_OK=false;
+let LEAD_OK=false,LEAD_DUPLICATE=false;
 function results(){
  const d=Q.d,ids=(d.ctry||[]).filter(x=>x!=="ns"),auto=!ids.length||(d.ctry||[]).includes("ns");
  let list=ids.map(id=>D.find(c=>c.id===id)).filter(Boolean).map(c=>({c,r:assess(c,d)}));
@@ -2990,12 +2990,13 @@ async function loadRemote(){
 }
 /* every completed check is saved as a lead (insert only; the website can never read leads) */
 function sendLead(){
+ LEAD_DUPLICATE=false;
  const d=Q.d,{list}=results(),s=S.find(x=>x.id===Q.sch);
  const row={name:d.name||d.fname||"",email:d.email||null,phone:((d.dial||"+251")+" "+(d.phone||"")).trim(),city:d.city||null,pref:d.pref||"tg",language:LANG,level:d.level||null,want:d.want||null,field:d.field||null,intake:d.intake||null,
   countries:(d.ctry||[]).filter(x=>x!=="ns"),scholarship:Q.sch||null,answers:d,result:list.map(({c,r})=>({country:c.id,level:r.lvl})),summary:summary(list,s),consent:!!d.consent,source:location.href.split("#")[0]};
- const ok=r=>{if(r.ok){LEAD_OK=true;renderResult()}};
- if(C.sb&&C.sb.url&&C.sb.key){fetch(C.sb.url+"/rest/v1/leads",{method:"POST",headers:{apikey:C.sb.key,Authorization:"Bearer "+C.sb.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).then(ok).catch(()=>{})}
- else if(C.lead){fetch(C.lead,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...row,submittedAt:new Date().toISOString()})}).then(ok).catch(()=>{})}
+ fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(row)})
+  .then(r=>{if(r.status===409){LEAD_DUPLICATE=true;LEAD_OK=false;renderResult()}else if(r.ok){LEAD_OK=true;renderResult()}})
+  .catch(()=>{});
 }
 loadRemote();
 
@@ -3178,6 +3179,7 @@ function renderResult(){
  const best=list.find(x=>x.r.lvl==="g")||list.find(x=>x.r.lvl==="w");
  const head=best?fill(T("r_best"),{n:nm,c:`<span class="fl">${FLAG[best.c.f]}</span>${tr(best.c.name)}`}):fill(T("r_none"),{n:nm});
  qc.innerHTML=`<div class="res qq"><div class="rhead"><p class="rkick">${T("r_plan_k")}</p><h3>${head}</h3><p>${T("r_sub")}</p></div>
+ ${LEAD_DUPLICATE?`<div style="background:#fff7e6;color:#805500;border:1px solid #f0d48a;border-radius:16px;padding:12px 14px;font-weight:700;font-size:14px;margin-top:12px">${({en:"You already filled this form.",am:"ይህን ቅጽ አስቀድመው ሞልተዋል።",om:"Unka kana duraan guutteetta.",ti:"ነዚ ቅጥዒ ቅድሚ ሕጂ መሊእካዮ ኢኻ።"})[LANG]||"You already filled this form."}</div>`:""}
  ${LEAD_OK?`<div class="rsent">${IC.chk}<span>${T("r_sent")}</span></div>`:""}
  ${s?`<div class="selsch" style="margin-top:12px"><span>${T("nav_sch")}: <b>${s.name}</b></span></div>`:""}
  <div class="tally"><div class="t-g"><b>${cnt.g}</b><small>${T("r_g")}</small></div><div class="t-w"><b>${cnt.w}</b><small>${T("r_w")}</small></div><div class="t-n"><b>${cnt.n}</b><small>${T("r_n")}</small></div></div>

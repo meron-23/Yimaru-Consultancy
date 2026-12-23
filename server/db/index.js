@@ -37,7 +37,10 @@ const leadSyncLocks = new Map();
 
 function leadContactKeys(lead) {
   const email = String(lead.email || '').trim().toLowerCase();
-  const phone = String(lead.phone || '').replace(/\D/g, '');
+  let phone = String(lead.phone || '').replace(/\D/g, '');
+  if (phone.startsWith('00')) phone = phone.slice(2);
+  if (phone.startsWith('0')) phone = '251' + phone.slice(1);
+  else if (phone.length === 9) phone = '251' + phone;
   return [
     ...(email ? [`email:${email}`] : []),
     ...(phone ? [`phone:${phone}`] : [])
@@ -622,28 +625,28 @@ export const db = {
       updated_at: new Date().toISOString()
     };
 
-    const previousLeads = await this.getLeads();
-    const isRepeatSubmission = previousLeads.some(existing => leadsShareContact(existing, lead));
+    if (supabase) {
+      const { data, error } = await supabase.rpc('submit_website_lead', { p_lead: lead });
+      if (error) throw new Error('Failed to check or save lead: ' + error.message);
+      const outcome = Array.isArray(data) ? data[0] : data;
+      if (outcome?.duplicate) return { duplicate: true };
+      if (!outcome?.lead_id) throw new Error('Lead submission did not return a lead ID.');
+      lead.id = outcome.lead_id;
+    } else {
+      const previousLeads = await this.getLeads();
+      if (previousLeads.some(existing => leadsShareContact(existing, lead))) {
+        return { duplicate: true };
+      }
+    }
+
     const store = loadLocalStore();
     store.leads.unshift(lead);
     saveLocalStore(store);
 
-    if (supabase) {
-      try {
-        await supabase.from('leads').insert(lead);
-      } catch (err) {
-        console.error('[DB] Supabase saveLead failed:', err.message);
-      }
-    }
-
-    if (isRepeatSubmission) {
-      console.info(`[CRM-SYNC] Skipping automatic sync for repeat submission: ${lead.id}`);
-    } else {
-      try {
-        await this.syncLeadToCrm(lead.id);
-      } catch (crmErr) {
-        console.warn('[CRM-SYNC] Automatic sync failed:', crmErr.message);
-      }
+    try {
+      await this.syncLeadToCrm(lead.id);
+    } catch (crmErr) {
+      console.warn('[CRM-SYNC] Automatic sync failed:', crmErr.message);
     }
 
     return lead;

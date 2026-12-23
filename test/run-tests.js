@@ -346,38 +346,36 @@ async function runAllTests() {
       const repeatRes = await request('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...mockLead, name: 'Abebe Kebede Updated' })
+        body: JSON.stringify({
+          ...mockLead,
+          name: 'Abebe Kebede Updated',
+          email: `different.${uniqueSuffix}@example.test`,
+          phone: '0' + mockLead.phone.replace(/\D/g, '').replace(/^251/, '')
+        })
       });
-      assert(repeatRes.status === 201, 'Allows a student to submit the form again');
+      assert(
+        repeatRes.status === 409 && repeatRes.data.code === 'DUPLICATE_LEAD',
+        'Rejects another submission from the same phone in local national format'
+      );
 
       const repeatAgainRes = await request('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...mockLead, name: 'Abebe Kebede Updated Again' })
       });
-      assert(repeatAgainRes.status === 201, 'Allows multiple repeat form submissions');
+      assert(
+        repeatAgainRes.status === 409 &&
+          repeatAgainRes.data.error === 'You already filled this form.',
+        'Returns the already-submitted message and rejects repeat submissions'
+      );
 
-      const repeatSync = await request(`/api/leads/${repeatAgainRes.data.leadId}/sync-crm`, {
-        method: 'POST',
+      const afterRepeat = await request('/api/leads', {
         headers: { Authorization: `Bearer ${adminToken}` }
       });
       assert(
-        repeatSync.status === 200 && repeatSync.data.reused && repeatSync.data.updated &&
-          repeatSync.data.caseId === foundLead.crm_case_id,
-        'Repeat submission updates the existing CRM lead instead of creating another'
+        afterRepeat.data.filter(l => l.email === mockLead.email).length === 1,
+        'Does not create extra lead records for rejected submissions'
       );
-
-      const deleteRepeat = await request(`/api/leads/${repeatRes.data.leadId}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${adminToken}` }
-      });
-      assert(deleteRepeat.status === 200, 'Admin can delete a student submission');
-
-      const deleteSecondRepeat = await request(`/api/leads/${repeatAgainRes.data.leadId}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${adminToken}` }
-      });
-      assert(deleteSecondRepeat.status === 200, 'Admin can remove another duplicate submission');
 
       const deleteOriginal = await request(`/api/leads/${leadRes.data.leadId}`, {
         method: 'DELETE',
