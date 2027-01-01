@@ -1,6 +1,5 @@
 import { getSupabaseEnv, sbRequest } from './supabase.js';
 import { syncLeadToYimaruCrm } from './crm.js';
-import { consumeLocalChatLimit } from '../../server/ai/chatProtection.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const asUuidOrNull = (val) => (val && UUID_RE.test(String(val)) ? String(val) : null);
@@ -34,15 +33,6 @@ function normalizeLeadCrmCase(lead) {
 export const db = {
   isSupabaseConfigured(env) {
     return getSupabaseEnv(env).configured;
-  },
-
-  async consumeChatRateLimit(env, visitorHash) {
-    if (!getSupabaseEnv(env).configured) return consumeLocalChatLimit(visitorHash);
-    const result = await sbRequest(env, 'rpc/consume_website_chat_limit', {
-      method: 'POST',
-      body: { p_visitor_hash: visitorHash }
-    });
-    return Array.isArray(result) ? result[0] : result;
   },
 
   // ---------------- COUNTRIES ----------------
