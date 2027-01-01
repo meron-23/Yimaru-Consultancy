@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createClient } from '@supabase/supabase-js';
 import { syncLeadToYimaruCrm } from '../crm/yimaruCrmSync.js';
+import { consumeLocalChatLimit } from '../ai/chatProtection.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -165,6 +166,15 @@ export const db = {
 
   getSupabaseClient() {
     return supabase;
+  },
+
+  async consumeChatRateLimit(visitorHash) {
+    if (!supabase) return consumeLocalChatLimit(visitorHash);
+    const { data, error } = await supabase.rpc('consume_website_chat_limit', {
+      p_visitor_hash: visitorHash
+    });
+    if (error) throw new Error('Failed to enforce chat rate limit: ' + error.message);
+    return Array.isArray(data) ? data[0] : data;
   },
 
   // ---------------- COUNTRIES ----------------
@@ -808,9 +818,12 @@ export const db = {
   // ---------------- STATS ----------------
 
   async getStats() {
-    const countries = await this.getCountries();
-    const scholarships = await this.getScholarships();
-    const leads = await this.getLeads();
+    const [countries, scholarships, leads, leadCounts] = await Promise.all([
+      this.getCountries(),
+      this.getScholarships(),
+      this.getLeads(),
+      this.getLeadCounts()
+    ]);
 
     const countryStats = {
       total: countries.length,
@@ -829,19 +842,15 @@ export const db = {
     };
 
     const leadStats = {
-      total: leads.length,
-      new: leads.filter(l => l.status === 'new').length,
+      total: leadCounts.total,
+      new: leadCounts.new,
       unsynced: leads.filter(l => !l.crm_case_id).length
     };
 
-    const chatLogs = await this.getChatLogs({ limit: 1000 });
-    const aiNotes = await this.getAiNotes();
-
-    const chatStats = {
-      total: chatLogs.length,
-      flagged: chatLogs.filter(c => c.flagged).length,
-      unreviewed: chatLogs.filter(c => !c.reviewed).length
-    };
+    const [chatStats, aiNotes] = await Promise.all([
+      this.getChatLogCounts(),
+      this.getAiNotes()
+    ]);
 
     const noteStats = {
       total: aiNotes.length,
@@ -885,6 +894,56 @@ export const db = {
   },
 
   // ---------------- CHAT LOGS ----------------
+
+  async getLeadCounts() {
+    if (supabase) {
+      const count = async filters => {
+        let query = supabase.from('leads').select('id', { count: 'exact', head: true });
+        for (const [column, value] of Object.entries(filters)) query = query.eq(column, value);
+        const { count: total, error } = await query;
+        if (error) throw new Error('Failed to count student leads: ' + error.message);
+        return total || 0;
+      };
+
+      const [total, newLeads] = await Promise.all([
+        count({}),
+        count({ status: 'new' })
+      ]);
+      return { total, new: newLeads };
+    }
+
+    const leads = loadLocalStore().leads || [];
+    return {
+      total: leads.length,
+      new: leads.filter(lead => lead.status === 'new').length
+    };
+  },
+
+  async getChatLogCounts() {
+    if (supabase) {
+      const count = async filters => {
+        let query = supabase.from('chat_logs').select('id', { count: 'exact', head: true });
+        for (const [column, value] of Object.entries(filters)) query = query.eq(column, value);
+        const { count: total, error } = await query;
+        if (error) throw new Error('Failed to count chat logs: ' + error.message);
+        return total || 0;
+      };
+
+      const [total, flagged, unreviewed] = await Promise.all([
+        count({}),
+        count({ flagged: true }),
+        count({ reviewed: false })
+      ]);
+      return { total, flagged, unreviewed };
+    }
+
+    const logs = loadLocalStore().chat_logs || [];
+    return {
+      total: logs.length,
+      flagged: logs.filter(log => log.flagged).length,
+      unreviewed: logs.filter(log => !log.reviewed).length
+    };
+  },
 
   async saveChatLog(logData) {
     const record = {

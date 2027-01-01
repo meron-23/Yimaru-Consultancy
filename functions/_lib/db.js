@@ -1,5 +1,6 @@
 import { getSupabaseEnv, sbRequest } from './supabase.js';
 import { syncLeadToYimaruCrm } from './crm.js';
+import { consumeLocalChatLimit } from '../../server/ai/chatProtection.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const asUuidOrNull = (val) => (val && UUID_RE.test(String(val)) ? String(val) : null);
@@ -33,6 +34,15 @@ function normalizeLeadCrmCase(lead) {
 export const db = {
   isSupabaseConfigured(env) {
     return getSupabaseEnv(env).configured;
+  },
+
+  async consumeChatRateLimit(env, visitorHash) {
+    if (!getSupabaseEnv(env).configured) return consumeLocalChatLimit(visitorHash);
+    const result = await sbRequest(env, 'rpc/consume_website_chat_limit', {
+      method: 'POST',
+      body: { p_visitor_hash: visitorHash }
+    });
+    return Array.isArray(result) ? result[0] : result;
   },
 
   // ---------------- COUNTRIES ----------------
@@ -407,11 +417,12 @@ export const db = {
   // ---------------- STATS ----------------
 
   async getStats(env) {
-    const [countries, scholarships, leads, chatLogs, aiNotes] = await Promise.all([
+    const [countries, scholarships, leads, leadCounts, chatStats, aiNotes] = await Promise.all([
       this.getCountries(env).catch(() => []),
       this.getScholarships(env).catch(() => []),
       this.getLeads(env).catch(() => []),
-      this.getChatLogs(env, { limit: 1000 }).catch(() => []),
+      this.getLeadCounts(env),
+      this.getChatLogCounts(env),
       this.getAiNotes(env).catch(() => [])
     ]);
 
@@ -431,15 +442,11 @@ export const db = {
         archived: scholarships.filter(s => s.status === 'archived').length
       },
       leads: {
-        total: leads.length,
-        new: leads.filter(l => l.status === 'new').length,
+        total: leadCounts.total,
+        new: leadCounts.new,
         unsynced: leads.filter(l => !l.crm_case_id).length
       },
-      chat: {
-        total: chatLogs.length,
-        flagged: chatLogs.filter(c => c.flagged).length,
-        unreviewed: chatLogs.filter(c => !c.reviewed).length
-      },
+      chat: chatStats,
       notes: {
         total: aiNotes.length,
         active: aiNotes.filter(n => n.active).length
@@ -449,6 +456,72 @@ export const db = {
   },
 
   // ---------------- CHAT LOGS ----------------
+
+  async getLeadCounts(env) {
+    if (!getSupabaseEnv(env).configured) return { total: 0, new: 0 };
+
+    const cfg = getSupabaseEnv(env);
+    const count = async filters => {
+      const query = new URLSearchParams({ select: 'id' });
+      for (const [column, value] of Object.entries(filters)) query.set(column, `eq.${value}`);
+      const response = await fetch(`${cfg.url}/rest/v1/leads?${query}`, {
+        method: 'HEAD',
+        headers: {
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.key}`,
+          Prefer: 'count=exact'
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to count student leads: Supabase returned HTTP ${response.status}.`);
+      }
+
+      const match = (response.headers.get('Content-Range') || '').match(/\/(\d+)$/);
+      if (!match) throw new Error('Failed to count student leads: Supabase omitted the exact count.');
+      return Number(match[1]);
+    };
+
+    const [total, newLeads] = await Promise.all([
+      count({}),
+      count({ status: 'new' })
+    ]);
+    return { total, new: newLeads };
+  },
+
+  async getChatLogCounts(env) {
+    if (!getSupabaseEnv(env).configured) {
+      return { total: 0, flagged: 0, unreviewed: 0 };
+    }
+
+    const cfg = getSupabaseEnv(env);
+    const count = async filters => {
+      const query = new URLSearchParams({ select: 'id' });
+      for (const [column, value] of Object.entries(filters)) query.set(column, `eq.${value}`);
+      const response = await fetch(`${cfg.url}/rest/v1/chat_logs?${query}`, {
+        method: 'HEAD',
+        headers: {
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.key}`,
+          Prefer: 'count=exact'
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to count chat logs: Supabase returned HTTP ${response.status}.`);
+      }
+
+      const contentRange = response.headers.get('Content-Range') || '';
+      const match = contentRange.match(/\/(\d+)$/);
+      if (!match) throw new Error('Failed to count chat logs: Supabase omitted the exact count.');
+      return Number(match[1]);
+    };
+
+    const [total, flagged, unreviewed] = await Promise.all([
+      count({}),
+      count({ flagged: true }),
+      count({ reviewed: false })
+    ]);
+    return { total, flagged, unreviewed };
+  },
 
   async saveChatLog(env, logData) {
     if (!getSupabaseEnv(env).configured) return logData;
